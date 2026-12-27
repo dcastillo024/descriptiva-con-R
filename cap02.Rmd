@@ -1,0 +1,349 @@
+---
+title: "Capítulo 2. R, RStudio y R Commander: trabajar de forma reproducible"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 2** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap02.R`](scripts/cap02.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap02-setup, results='hide'}
+set.seed(2026)
+reg0 <- read.csv(.p("data/Record_Unificado_anonimo.csv"), encoding = "UTF-8")
+n_exacto <- sum(reg0$Curso == "IS231" & reg0$EstadoNota %in% c("Aprobado", "Reprobado"))
+n_todos  <- sum(toupper(reg0$Curso) == "IS231" & reg0$EstadoNota %in% c("Aprobado", "Reprobado"))
+n_minus  <- sum(reg0$Curso != toupper(reg0$Curso))
+```
+
+## 2.2 Instalación de R, RStudio y R Commander
+
+### Paquetes
+
+```{r cap02-paquetes, eval=FALSE}
+install.packages("readxl")     # una sola vez (requiere Internet)
+library(readxl)                # en cada sesión en que se use
+```
+
+### R Commander
+
+```{r cap02-rcmdr, eval=FALSE}
+install.packages("Rcmdr")
+library(Rcmdr)                 # abre la ventana de R Commander
+Commander()                    # la reabre si se cerró sin cerrar R
+```
+
+### Proyectos y directorio de trabajo
+
+```{r cap02-wd, eval=FALSE}
+getwd()                        # ¿dónde estoy?
+list.files("data")             # ¿qué archivos hay en la carpeta data?
+```
+
+## 2.3 Objetos, vectores y tipos de datos
+
+```{r cap02-asignacion}
+n_estudiantes <- 180
+curso <- "IS231"
+n_estudiantes * 2
+```
+
+### Vectores
+
+```{r cap02-vector}
+latencia <- c(112, 98, 105, 120, 101)       # milisegundos
+length(latencia)
+latencia / 1000                             # operación sobre cada elemento
+latencia[2]                                 # segundo elemento
+latencia[c(1, 3)]                           # primero y tercero
+latencia[-1]                                # todos menos el primero
+```
+
+### Tipos de datos
+
+```{r cap02-coercion}
+x <- c(80, 75, "sin nota", 92)
+class(x)
+as.numeric(x)                               # el texto se convierte en NA
+```
+
+### Vectores lógicos: contar con comparaciones
+
+```{r cap02-logico}
+notas <- c(85, 62, 90, 70, 45, 78)
+notas < 70
+sum(notas < 70)                             # cuántas son menores que 70
+mean(notas < 70)                            # qué proporción
+```
+
+```{r cap02-logico2}
+notas >= 70 & notas < 80                    # entre 70 y 79,99
+estado <- c("Aprobado", "Retirado", "Reprobado", "Tutoría")
+estado %in% c("Aprobado", "Reprobado")
+```
+
+### Funciones y ayuda
+
+```{r cap02-ayuda, eval=FALSE}
+?mean                          # ayuda de la función mean
+help.search("quantile")        # buscar funciones por tema
+```
+
+## 2.4 Data frames y factores
+
+### Data frames
+
+```{r cap02-df}
+tickets <- data.frame(
+  id        = 101:106,
+  prioridad = c("alta", "baja", "media", "alta", "media", "baja"),
+  categoria = c("red", "correo", "red", "acceso", "correo", "red"),
+  horas     = c(5.5, 26, 3, 8.25, 4, 2.5)
+)
+tickets
+str(tickets)
+```
+
+```{r cap02-df2}
+tickets$horas
+mean(tickets$horas)
+summary(tickets$horas)
+```
+
+### Factores
+
+```{r cap02-factor}
+tickets$categoria <- factor(tickets$categoria)
+levels(tickets$categoria)                  # orden alfabético por defecto
+table(tickets$categoria)
+```
+
+```{r cap02-ordenado}
+tickets$prioridad <- factor(tickets$prioridad, levels = c("baja", "media", "alta"), ordered = TRUE)
+tickets$prioridad
+table(tickets$prioridad)
+tickets$prioridad >= "media"                # tiene sentido porque es ordinal
+```
+
+## 2.5 Importar datos
+
+### Archivos de texto delimitados
+
+```{r cap02-import}
+reg <- read.csv("data/Record_Unificado_anonimo.csv", encoding = "UTF-8")
+dim(reg)
+names(reg)
+```
+
+### Archivos de Excel
+
+```{r cap02-excel, eval=FALSE}
+library(readxl)
+reg_x <- read_excel("data/Record_Unificado_anonimo.xlsx", sheet = 1)
+```
+
+### Verificar la importación
+
+```{r cap02-verif}
+str(reg[, 1:6], vec.len = 1, nchar.max = 40)
+```
+
+```{r cap02-names}
+names(reg)[names(reg) == "Decripción_Carrera"] <- "Descripción_Carrera"
+```
+
+## 2.6 Indexar, filtrar, ordenar y crear variables
+
+### Indexación con corchetes
+
+```{r cap02-index}
+reg[1, "Curso"]                                     # fila 1, columna Curso
+reg[1:3, c("Curso", "EstadoNota", "Nota")]          # filas 1 a 3, tres columnas
+nrow(reg[reg$Nota == 100 & !is.na(reg$Nota), ])     # filas con nota 100
+```
+
+### Filtrar con subset
+
+```{r cap02-subset}
+is231 <- subset(reg, toupper(Curso) == "IS231" & EstadoNota %in% c("Aprobado", "Reprobado"))
+nrow(is231)
+```
+
+### Ordenar
+
+```{r cap02-order}
+head(is231[order(-is231$Nota), c("Ano", "Curso", "Nota")], 3)
+```
+
+### Crear y transformar variables
+
+```{r cap02-crear}
+reg$Curso   <- toupper(trimws(reg$Curso))
+reg$carrera <- sub("[0-9]+$", "", reg$Codigo_carrera)    # quita sufijos numéricos: TEO2 -> TEO
+reg$aprobo  <- ifelse(reg$Nota >= 70, "sí", "no")
+table(reg$aprobo, useNA = "ifany")
+```
+
+## 2.7 Valores faltantes y depuración documentada
+
+### Valores faltantes explícitos: NA
+
+```{r cap02-na}
+colSums(is.na(reg))[colSums(is.na(reg)) > 0]       # columnas con NA
+table(reg$EstadoNota[is.na(reg$Nota)])             # ¿qué notas faltan?
+```
+
+```{r cap02-na-calc, include=FALSE}
+na_nota <- sum(is.na(reg$Nota)); na_ext <- sum(is.na(reg$NotaExt))
+```
+
+### Valores faltantes disfrazados
+
+```{r cap02-vacios}
+sapply(reg[, c("Descripción_curso", "TipoPeriodo", "CursoOptativo")], function(x) sum(x == ""))
+```
+
+```{r cap02-vacios-calc, include=FALSE}
+v_desc <- sum(reg$Descripción_curso == ""); v_tp <- sum(reg$TipoPeriodo == "")
+ambos <- sum(reg$Descripción_curso == "" & reg$TipoPeriodo == "")
+```
+
+### Categorías inconsistentes
+
+```{r cap02-categorias}
+table(reg$TipoPeriodo)
+grep("Tutor", unique(reg$EstadoNota), value = TRUE)
+```
+
+```{r cap02-categorias2}
+reg$TipoPeriodo <- tolower(reg$TipoPeriodo)
+reg$EstadoNota[reg$EstadoNota == "Tutoria"] <- "Tutoría"
+table(reg$TipoPeriodo)
+```
+
+### Valores imposibles
+
+```{r cap02-imposibles}
+range(reg$Nota, na.rm = TRUE)
+sort(unique(reg$Ano))[1:8]
+reg$Ano[reg$Ano < 1985 | reg$Ano > 2026]
+```
+
+```{r cap02-imposibles2}
+reg$Ano[reg$Ano < 1985 | reg$Ano > 2026] <- NA
+```
+
+### Contradicciones entre variables
+
+```{r cap02-contradic}
+fin <- subset(reg, EstadoNota %in% c("Aprobado", "Reprobado"))
+table(nota_70_o_mas = fin$Nota >= 70, estado = fin$EstadoNota)
+```
+
+```{r cap02-contradic-calc, include=FALSE}
+a_bajo <- sum(fin$EstadoNota == "Aprobado" & fin$Nota < 70)
+r_alto <- sum(fin$EstadoNota == "Reprobado" & fin$Nota >= 70)
+a_cero <- sum(fin$EstadoNota == "Aprobado" & fin$Nota == 0)
+```
+
+### Filas duplicadas
+
+```{r cap02-dup}
+sum(duplicated(reg))
+```
+
+### La bitácora de depuración
+
+```{r cap02-bitacora, echo=FALSE}
+bit <- data.frame(
+  Problema = c("Errata en el nombre de una columna", "Códigos de curso en minúsculas",
+               "Tipo de período escrito de dos formas", "Estado «Tutoria» sin tilde",
+               "Años imposibles", "Nombre de curso vacío", "Estado y nota contradictorios",
+               "Filas idénticas", "Notas iguales a 0"),
+  Regla = c("Renombrar a Descripción_Carrera", "Convertir a mayúsculas (toupper)",
+            "Convertir a minúsculas (tolower)", "Unificar como «Tutoría»", "Marcar como NA",
+            "Conservar; recuperar el nombre por código si se necesita",
+            "Usar el estado para tasas y la nota para medidas; informar",
+            "Conservar (no hay identificador)", "Conservar; analizar con y sin ceros si procede"),
+  Filas = format(c(NA, n_minus, sum(reg0$TipoPeriodo == "CUATRIMESTRAL"), sum(reg0$EstadoNota == "Tutoria"),
+                   sum(reg0$Ano < 1985 | reg0$Ano > 2026), v_desc, a_bajo + r_alto,
+                   sum(duplicated(reg0)), sum(fin$Nota == 0)), big.mark = "\u00a0"))
+bit$Filas[1] <- "—"
+knitr::kable(bit, align = c("l", "l", "r"),
+             caption = "Tabla 2.2. Bitácora de depuración del registro de notas. «Filas» indica cuántas filas afecta cada problema.")
+```
+
+## 2.8 Scripts y R Markdown
+
+### El script
+
+```{r cap02-script, eval=FALSE}
+# ===========================================================
+# Análisis de notas de IS-231
+# Autor: ...   Fecha: ...
+# Datos: data/Record_Unificado_anonimo.csv (registro anonimizado)
+# ===========================================================
+
+# 1. Paquetes y opciones -------------------------------------
+library(readxl)
+set.seed(2026)
+
+# 2. Importación ---------------------------------------------
+reg <- read.csv("data/Record_Unificado_anonimo.csv", encoding = "UTF-8")
+
+# 3. Depuración (ver bitácora) --------------------------------
+reg$Curso <- toupper(trimws(reg$Curso))
+
+# 4. Análisis -------------------------------------------------
+# 5. Gráficos y tablas ----------------------------------------
+```
+
+## 2.9 Laboratorio: preparar el registro de notas
+
+```{r cap02-lab}
+reg <- read.csv("data/Record_Unificado_anonimo.csv", encoding = "UTF-8")
+
+# Nombres y textos
+names(reg)[names(reg) == "Decripción_Carrera"] <- "Descripción_Carrera"
+reg$Curso       <- toupper(trimws(reg$Curso))
+reg$carrera     <- sub("[0-9]+$", "", reg$Codigo_carrera)
+reg$TipoPeriodo <- tolower(reg$TipoPeriodo)
+reg$EstadoNota[reg$EstadoNota == "Tutoria"] <- "Tutoría"
+
+# Valores imposibles
+reg$Ano[reg$Ano < 1985 | reg$Ano > 2026] <- NA
+
+# Notas finales: aprobadas y reprobadas con nota registrada
+notas <- subset(reg, EstadoNota %in% c("Aprobado", "Reprobado") & !is.na(Nota))
+dim(notas)
+summary(notas$Nota)
+```
+
+```{r cap02-lab-calc, include=FALSE}
+nn <- nrow(notas)
+```
+
+## Desafío de integración en R
+
+**Auditoría de un conjunto de datos.** En este desafío usted aplicará el procedimiento de la sección 2.7 a un subconjunto del registro y entregará la auditoría como un informe reproducible.
+
+**Parte A. Selección.** A partir del archivo original (sin la preparación de la sección 2.9), seleccione todas las filas de una carrera (elija una entre ADMN, EDUC, ENFE, ING, PSIC o TEO). Informe el número de filas y columnas.
+
+**Parte B. Auditoría.** Para su carrera, documente con código: (a) columnas con `NA` y cuántos; (b) faltantes disfrazados; (c) categorías escritas de más de una forma en `EstadoNota`, `TipoPeriodo` y `Descripción_Nivel`; (d) valores imposibles en `Ano` y `Nota`; (e) contradicciones entre `EstadoNota` y `Nota`; (f) filas duplicadas.
+
+**Parte C. Bitácora y conjunto limpio.** Construya la bitácora de depuración como un *data frame* generado con código (problema, regla, filas afectadas) y produzca el conjunto de notas finales de su carrera. Escriba un párrafo de 100 a 150 palabras que explique qué decisiones podrían cambiar los resultados de un análisis posterior y por qué.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores desde una sesión limpia, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| La auditoría cubre los seis tipos de problemas, con código y resultados | 35 % |
+| La bitácora se genera con código y sus cifras son correctas | 25 % |
+| El documento se ejecuta sin errores desde una sesión limpia | 20 % |
+| El párrafo de discusión identifica decisiones con consecuencias reales | 20 % |
+

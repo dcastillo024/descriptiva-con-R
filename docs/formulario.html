@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Formulario</title>
+
+<script src="site_libs/header-attrs-2.25/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.1/jquery-3.6.1.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/font-awesome-6.4.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+
+
+
+
+<link rel="stylesheet" href="estilos.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Estadística descriptiva y probabilidad con R</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Inicio</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Datos
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap01.html">1. La estadística y los datos</a>
+    </li>
+    <li>
+      <a href="cap02.html">2. R, RStudio y R Commander</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Descripción
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap03.html">3. Distribuciones de frecuencias</a>
+    </li>
+    <li>
+      <a href="cap04.html">4. Representación gráfica</a>
+    </li>
+    <li>
+      <a href="cap05.html">5. Tendencia central y posición</a>
+    </li>
+    <li>
+      <a href="cap06.html">6. Medidas de dispersión</a>
+    </li>
+    <li>
+      <a href="cap07.html">7. Forma, cajas y atípicos</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Relaciones
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap08.html">8. Contingencia y correlación</a>
+    </li>
+    <li>
+      <a href="cap09.html">9. Regresión lineal simple</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Probabilidad
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap10.html">10. Fundamentos de probabilidad</a>
+    </li>
+    <li>
+      <a href="cap11.html">11. Probabilidad condicional y Bayes</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Distribuciones
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap12.html">12. Variables aleatorias y esperanza</a>
+    </li>
+    <li>
+      <a href="cap13.html">13. Distribuciones discretas</a>
+    </li>
+    <li>
+      <a href="cap14.html">14. Continuas y la normal</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Integración
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap15.html">15. Del dato a la decisión</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Recursos
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="datos.html">Datos y privacidad</a>
+    </li>
+    <li>
+      <a href="funciones.html">Funciones auxiliares</a>
+    </li>
+    <li>
+      <a href="instalar.html">Instalar R y usar el repositorio</a>
+    </li>
+    <li>
+      <a href="tablas.html">Tablas estadísticas</a>
+    </li>
+    <li>
+      <a href="formulario.html">Formulario</a>
+    </li>
+    <li>
+      <a href="glosario.html">Glosario</a>
+    </li>
+    <li>
+      <a href="guia-proyecto.html">Guía del proyecto ABP</a>
+    </li>
+    <li>
+      <a href="casos-eticos.html">Casos éticos</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="acerca.html">Acerca</a>
+</li>
+<li>
+  <a href="https://github.com/dcastillo024/descriptiva-con-R">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Formulario</h1>
+
+</div>
+
+
+<div id="parte-ii.-medidas-descriptivas" class="section level2">
+<h2>Parte II. Medidas descriptivas</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Medida</th>
+<th>Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Media muestral</td>
+<td><span class="math inline">\(\bar{x} = \dfrac{1}{n}\sum
+x_i\)</span></td>
+</tr>
+<tr class="even">
+<td>Media ponderada</td>
+<td><span class="math inline">\(\bar{x}_w = \dfrac{\sum w_i x_i}{\sum
+w_i}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Posición del cuantil (tipo 7)</td>
+<td><span class="math inline">\(h = (n - 1)p + 1\)</span>; se interpola
+entre <span class="math inline">\(x_{(\lfloor h \rfloor)}\)</span> y
+<span class="math inline">\(x_{(\lceil h \rceil)}\)</span></td>
+</tr>
+<tr class="even">
+<td>Varianza muestral</td>
+<td><span class="math inline">\(s^2 = \dfrac{\sum (x_i - \bar{x})^2}{n -
+1}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Varianza poblacional</td>
+<td><span class="math inline">\(\sigma^2 = \dfrac{\sum (x_i -
+\mu)^2}{N}\)</span></td>
+</tr>
+<tr class="even">
+<td>Coeficiente de variación</td>
+<td><span class="math inline">\(CV = s/\bar{x}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Puntaje <span class="math inline">\(z\)</span></td>
+<td><span class="math inline">\(z = (x - \bar{x})/s\)</span></td>
+</tr>
+<tr class="even">
+<td>Rango intercuartílico</td>
+<td><span class="math inline">\(RIC = Q_3 - Q_1\)</span>; atípicos fuera
+de <span class="math inline">\([Q_1 - 1{,}5\,RIC;\ Q_3 +
+1{,}5\,RIC]\)</span></td>
+</tr>
+<tr class="odd">
+<td>Asimetría (momentos)</td>
+<td><span class="math inline">\(g_1 = \dfrac{\frac{1}{n}\sum (x_i -
+\bar{x})^3}{\left(\frac{1}{n}\sum (x_i -
+\bar{x})^2\right)^{3/2}}\)</span></td>
+</tr>
+<tr class="even">
+<td>Curtosis en exceso (momentos)</td>
+<td><span class="math inline">\(g_2 = \dfrac{\frac{1}{n}\sum (x_i -
+\bar{x})^4}{\left(\frac{1}{n}\sum (x_i - \bar{x})^2\right)^{2}} -
+3\)</span></td>
+</tr>
+<tr class="odd">
+<td>Regla de Sturges</td>
+<td><span class="math inline">\(k \approx 1 + 3{,}322 \log_{10}
+n\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="parte-iii.-relaciones-entre-variables" class="section level2">
+<h2>Parte III. Relaciones entre variables</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Medida</th>
+<th>Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Covarianza</td>
+<td><span class="math inline">\(s_{xy} = \dfrac{\sum (x_i - \bar{x})(y_i
+- \bar{y})}{n - 1}\)</span></td>
+</tr>
+<tr class="even">
+<td>Correlación de Pearson</td>
+<td><span class="math inline">\(r = \dfrac{s_{xy}}{s_x
+s_y}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Pendiente</td>
+<td><span class="math inline">\(b = r\,\dfrac{s_y}{s_x} = \dfrac{\sum
+(x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}\)</span></td>
+</tr>
+<tr class="even">
+<td>Intercepto</td>
+<td><span class="math inline">\(a = \bar{y} - b\,\bar{x}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Coeficiente de determinación</td>
+<td><span class="math inline">\(R^2 = 1 - \dfrac{SCE}{SCT} =
+r^2\)</span> (regresión simple)</td>
+</tr>
+<tr class="even">
+<td>Error estándar de los residuos</td>
+<td><span class="math inline">\(s_e = \sqrt{SCE/(n - 2)}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="parte-iv.-probabilidad" class="section level2">
+<h2>Parte IV. Probabilidad</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concepto</th>
+<th>Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Principio multiplicativo</td>
+<td><span class="math inline">\(n_1 n_2 \cdots n_k\)</span></td>
+</tr>
+<tr class="even">
+<td>Permutaciones</td>
+<td><span class="math inline">\(n!\)</span>; <span
+class="math inline">\(P(n, k) = n!/(n-k)!\)</span></td>
+</tr>
+<tr class="odd">
+<td>Combinaciones</td>
+<td><span class="math inline">\(\binom{n}{k} =
+\dfrac{n!}{k!(n-k)!}\)</span></td>
+</tr>
+<tr class="even">
+<td>Complemento</td>
+<td><span class="math inline">\(P(A^c) = 1 - P(A)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Regla de la adición</td>
+<td><span class="math inline">\(P(A \cup B) = P(A) + P(B) - P(A \cap
+B)\)</span></td>
+</tr>
+<tr class="even">
+<td>Probabilidad condicional</td>
+<td><span class="math inline">\(P(A \mid B) = P(A \cap
+B)/P(B)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Regla de la multiplicación</td>
+<td><span class="math inline">\(P(A \cap B) = P(B)\,P(A \mid
+B)\)</span></td>
+</tr>
+<tr class="even">
+<td>Independencia</td>
+<td><span class="math inline">\(P(A \cap B) = P(A)\,P(B)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Probabilidad total</td>
+<td><span class="math inline">\(P(A) = \sum P(B_i)\,P(A \mid
+B_i)\)</span></td>
+</tr>
+<tr class="even">
+<td>Teorema de Bayes</td>
+<td><span class="math inline">\(P(B_j \mid A) = \dfrac{P(B_j)\,P(A \mid
+B_j)}{\sum P(B_i)\,P(A \mid B_i)}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Valor predictivo positivo</td>
+<td><span class="math inline">\(\text{VPP} =
+\dfrac{\pi\,\text{sens}}{\pi\,\text{sens} + (1 - \pi)(1 -
+\text{esp})}\)</span>, con <span class="math inline">\(\pi\)</span> la
+prevalencia</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="parte-v.-variables-aleatorias-y-distribuciones"
+class="section level2">
+<h2>Parte V. Variables aleatorias y distribuciones</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concepto</th>
+<th>Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Esperanza</td>
+<td><span class="math inline">\(E[X] = \sum x\,p(x)\)</span>; <span
+class="math inline">\(E[X] = \int x f(x)\,dx\)</span></td>
+</tr>
+<tr class="even">
+<td>Varianza</td>
+<td><span class="math inline">\(\text{Var}(X) = E[X^2] -
+(E[X])^2\)</span></td>
+</tr>
+<tr class="odd">
+<td>Transformación lineal</td>
+<td><span class="math inline">\(E[a + bX] = a + bE[X]\)</span>; <span
+class="math inline">\(\text{Var}(a + bX) =
+b^2\,\text{Var}(X)\)</span></td>
+</tr>
+<tr class="even">
+<td>Suma de independientes</td>
+<td><span class="math inline">\(\text{Var}(X + Y) = \text{Var}(X) +
+\text{Var}(Y)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Media de <span class="math inline">\(n\)</span> independientes</td>
+<td><span class="math inline">\(E[\bar{X}] = \mu\)</span>; <span
+class="math inline">\(\sigma_{\bar{X}} = \sigma/\sqrt{n}\)</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Distribución</th>
+<th><span class="math inline">\(P(X = k)\)</span> o <span
+class="math inline">\(f(x)\)</span></th>
+<th>Media</th>
+<th>Varianza</th>
+<th>R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bernoulli <span class="math inline">\((p)\)</span></td>
+<td><span class="math inline">\(p^k(1-p)^{1-k}\)</span></td>
+<td><span class="math inline">\(p\)</span></td>
+<td><span class="math inline">\(p(1-p)\)</span></td>
+<td><code>dbinom(k, 1, p)</code></td>
+</tr>
+<tr class="even">
+<td>Binomial <span class="math inline">\((n, p)\)</span></td>
+<td><span class="math inline">\(\binom{n}{k}p^k(1-p)^{n-k}\)</span></td>
+<td><span class="math inline">\(np\)</span></td>
+<td><span class="math inline">\(np(1-p)\)</span></td>
+<td><code>dbinom</code></td>
+</tr>
+<tr class="odd">
+<td>Poisson <span class="math inline">\((\lambda)\)</span></td>
+<td><span class="math inline">\(e^{-\lambda}\lambda^k/k!\)</span></td>
+<td><span class="math inline">\(\lambda\)</span></td>
+<td><span class="math inline">\(\lambda\)</span></td>
+<td><code>dpois</code></td>
+</tr>
+<tr class="even">
+<td>Hipergeométrica <span class="math inline">\((N, K, n)\)</span></td>
+<td><span
+class="math inline">\(\binom{K}{k}\binom{N-K}{n-k}\big/\binom{N}{n}\)</span></td>
+<td><span class="math inline">\(nK/N\)</span></td>
+<td><span
+class="math inline">\(n\frac{K}{N}\frac{N-K}{N}\frac{N-n}{N-1}\)</span></td>
+<td><code>dhyper</code></td>
+</tr>
+<tr class="odd">
+<td>Geométrica <span class="math inline">\((p)\)</span></td>
+<td><span class="math inline">\((1-p)^k p\)</span></td>
+<td><span class="math inline">\((1-p)/p\)</span></td>
+<td><span class="math inline">\((1-p)/p^2\)</span></td>
+<td><code>dgeom</code></td>
+</tr>
+<tr class="even">
+<td>Uniforme <span class="math inline">\((a, b)\)</span></td>
+<td><span class="math inline">\(1/(b - a)\)</span></td>
+<td><span class="math inline">\((a+b)/2\)</span></td>
+<td><span class="math inline">\((b-a)^2/12\)</span></td>
+<td><code>dunif</code></td>
+</tr>
+<tr class="odd">
+<td>Exponencial <span class="math inline">\((\lambda)\)</span></td>
+<td><span class="math inline">\(\lambda e^{-\lambda x}\)</span></td>
+<td><span class="math inline">\(1/\lambda\)</span></td>
+<td><span class="math inline">\(1/\lambda^2\)</span></td>
+<td><code>dexp</code></td>
+</tr>
+<tr class="even">
+<td>Normal <span class="math inline">\((\mu, \sigma)\)</span></td>
+<td><span
+class="math inline">\(\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}\)</span></td>
+<td><span class="math inline">\(\mu\)</span></td>
+<td><span class="math inline">\(\sigma^2\)</span></td>
+<td><code>dnorm</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>Tabla E.1. Distribuciones del libro. La geométrica cuenta los
+fracasos antes del primer éxito, como en R.</em></p>
+</div>
+
+<footer class="pie">Estadística descriptiva y probabilidad con R · IS-231 Estadística Descriptiva · Edición 2027. El código de este sitio se puede usar libremente con fines educativos.</footer>
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

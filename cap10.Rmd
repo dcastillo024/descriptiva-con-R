@@ -1,0 +1,157 @@
+---
+title: "Capítulo 10. Fundamentos de probabilidad"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 10** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap10.R`](scripts/cap10.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap10-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+s6 <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+R <- s6$EstadoNota == "Reprobado"; I <- s6$carrera == "ING"
+pR <- mean(R); pI <- mean(I); pIR <- mean(I & R)
+```
+
+## 10.3 Operaciones con eventos
+
+```{r cap10-fig1, echo=FALSE, fig.cap="Figura 10.1. Diagramas de Venn. El rectángulo representa el espacio muestral S y los círculos, los eventos A y B. Las zonas sombreadas muestran, de izquierda a derecha, la unión, la intersección y el complemento de A.", fig.height=2.5, fig.width=7}
+circulo <- function(cx, cy, r = 1, n = 200) { t <- seq(0, 2 * pi, length.out = n); cbind(cx + r * cos(t), cy + r * sin(t)) }
+A <- circulo(-0.5, 0); B <- circulo(0.5, 0)
+xs <- seq(-2, 2, length.out = 800); ys <- seq(1.4, -1.4, length.out = 560)
+gx <- matrix(xs, length(ys), length(xs), byrow = TRUE); gy <- matrix(ys, length(ys), length(xs))
+inA <- (gx + 0.5)^2 + gy^2 <= 1; inB <- (gx - 0.5)^2 + gy^2 <= 1
+op <- par(mfrow = c(1, 3), mar = c(0.5, 0.5, 2, 0.5))
+titulos <- c("A ∪ B", "A ∩ B", "Aᶜ")
+for (k in 1:3) {
+  plot(NA, xlim = c(-2, 2), ylim = c(-1.4, 1.4), asp = 1, axes = FALSE, xlab = "", ylab = "", main = titulos[k])
+  sel <- switch(k, inA | inB, inA & inB, !inA)
+  m <- matrix(ifelse(sel, adjustcolor(COL["azul"], 0.4), "white"), nrow(sel))
+  rasterImage(as.raster(m), -2, -1.4, 2, 1.4, interpolate = FALSE)
+  rect(-2, -1.4, 2, 1.4); polygon(A, border = "black"); polygon(B, border = "black")
+  text(c(-1.1, 1.1, 1.8), c(0.85, 0.85, 1.2), c("A", "B", "S"))
+}
+par(op)
+```
+
+```{r cap10-eventos}
+nf <- notas_finales()
+s6 <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+R <- s6$EstadoNota == "Reprobado"          # evento: la nota es una reprobación
+I <- s6$carrera == "ING"                    # evento: la nota es de Ingeniería
+c(R = mean(R), I = mean(I), R_y_I = mean(R & I), R_o_I = mean(R | I), no_R = mean(!R))
+```
+
+## 10.4 Técnicas de conteo
+
+### Combinaciones
+
+```{r cap10-conteo}
+factorial(5)
+choose(10, 3)
+factorial(10) / factorial(7)            # permutaciones de 10 tomados de 3 en 3
+combn(c("Ana", "Beto", "Caro", "Dani"), 2)   # las 6 parejas posibles de 4 personas
+```
+
+## 10.6 Los axiomas de Kolmogórov
+
+```{r cap10-particion}
+p_carrera <- prop.table(table(s6$carrera))
+round(p_carrera, 4)
+sum(p_carrera)                       # una partición: suman 1
+```
+
+## 10.7 La regla de la adición
+
+```{r cap10-dados}
+dados <- expand.grid(d1 = 1:6, d2 = 1:6)          # los 36 resultados
+A <- dados$d1 == 6; B <- dados$d1 + dados$d2 == 7; C <- dados$d1 + dados$d2 >= 10
+c(P_AuB = mean(A | B), formula = mean(A) + mean(B) - mean(A & B), P_BuC = mean(B | C))
+```
+
+### La regla en el registro
+
+```{r cap10-adicion}
+c(P_R = mean(R), P_I = mean(I), P_RyI = mean(R & I))
+mean(R | I)                                  # conteo directo
+mean(R) + mean(I) - mean(R & I)             # regla de la adición
+mean(R) + mean(I)                           # sin restar la intersección: error
+```
+
+## 10.8 Simulación en R y ley de los grandes números
+
+### Simular el azar
+
+```{r cap10-moneda}
+set.seed(2026)
+lanzamientos <- sample(c("cara", "cruz"), size = 10, replace = TRUE)
+lanzamientos
+mean(lanzamientos == "cara")
+```
+
+### La ley de los grandes números
+
+```{r cap10-fig2, fig.cap="Figura 10.2. Ley de los grandes números. Proporción acumulada de caras en 5000 lanzamientos simulados de una moneda (tres secuencias distintas). Con pocos lanzamientos la proporción varía mucho; con muchos, todas las secuencias se acercan a 0,5.", fig.height=3.5}
+set.seed(2026)
+par_libro()
+plot(NA, xlim = c(1, 5000), ylim = c(0.2, 0.8), log = "x", xlab = "Número de lanzamientos (escala logarítmica)",
+     ylab = "Proporción de caras")
+for (k in 1:3) {
+  x <- sample(0:1, 5000, replace = TRUE)
+  lines(cumsum(x) / seq_along(x), col = COL[c("azul", "rojo", "oro")][k], lwd = 1.5)
+}
+abline(h = 0.5, lty = 2)
+```
+
+### Aplicación al registro
+
+```{r cap10-lgn}
+set.seed(2026)
+sapply(c(10, 100, 1000, 10000), function(n) mean(sample(R, n)))
+set.seed(7)
+props <- replicate(500, mean(sample(R, 10)))      # 500 grupos de 10 notas
+mean(props == 0)                                   # proporción de grupos sin ninguna reprobación
+(1 - mean(R))^10                                   # probabilidad teórica (aproximada)
+```
+
+```{r cap10-lgn-calc, include=FALSE}
+set.seed(7); props <- replicate(500, mean(sample(R, 10)))
+```
+
+### Un ejemplo de sistemas: colisiones y la paradoja del cumpleaños
+
+```{r cap10-cumple}
+p_coincidir <- function(n, d = 365) 1 - prod((d - 0:(n - 1)) / d)
+sapply(c(10, 23, 50), p_coincidir)
+set.seed(2026)
+mean(replicate(10000, any(duplicated(sample(365, 23, replace = TRUE)))))   # simulación
+```
+
+## Desafío de integración en R
+
+**¿Cuánto se puede confiar en una frecuencia?** En este desafío usted estudiará con simulación cómo depende la estimación de una probabilidad del tamaño de la muestra, usando el registro como población.
+
+**Parte A. Población.** Con las notas finales de las seis carreras, calcule la probabilidad de reprobación de cada carrera y la global. Verifique que las carreras forman una partición y que la probabilidad global es el promedio de las tasas ponderado por el tamaño de cada carrera (no el promedio simple).
+
+**Parte B. Simulación.** Para tamaños de grupo $n$ = 10, 30, 100 y 400, simule 2000 grupos de notas de la carrera ING y calcule en cada uno la proporción de reprobaciones. Presente una tabla con la media, la desviación estándar, el mínimo, el máximo y la proporción de grupos sin ninguna reprobación, y un gráfico con las cuatro distribuciones. Compare la desviación estándar con $\sqrt{p(1-p)/n}$.
+
+**Parte C. Informe.** Redacte un párrafo de 150 a 200 palabras dirigido a estudiantes de primer año que explique, con sus resultados, por qué la experiencia de un solo grupo no permite estimar la probabilidad de reprobar un curso, y qué tamaño de grupo haría falta para una estimación razonable.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Cálculo correcto de las probabilidades y verificación de la partición | 20 % |
+| Simulación reproducible, tabla y gráfico correctos | 40 % |
+| Comparación con la fórmula teórica bien interpretada | 15 % |
+| Informe claro, correcto y adaptado a la audiencia | 25 % |
+

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Capítulo 1. La estadística y la naturaleza de los datos</title>
+
+<script src="site_libs/header-attrs-2.25/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.1/jquery-3.6.1.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/font-awesome-6.4.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+<style type="text/css">
+  code {
+    white-space: pre;
+  }
+  .sourceCode {
+    overflow: visible;
+  }
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<link rel="stylesheet" href="estilos.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Estadística descriptiva y probabilidad con R</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Inicio</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Datos
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap01.html">1. La estadística y los datos</a>
+    </li>
+    <li>
+      <a href="cap02.html">2. R, RStudio y R Commander</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Descripción
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap03.html">3. Distribuciones de frecuencias</a>
+    </li>
+    <li>
+      <a href="cap04.html">4. Representación gráfica</a>
+    </li>
+    <li>
+      <a href="cap05.html">5. Tendencia central y posición</a>
+    </li>
+    <li>
+      <a href="cap06.html">6. Medidas de dispersión</a>
+    </li>
+    <li>
+      <a href="cap07.html">7. Forma, cajas y atípicos</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Relaciones
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap08.html">8. Contingencia y correlación</a>
+    </li>
+    <li>
+      <a href="cap09.html">9. Regresión lineal simple</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Probabilidad
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap10.html">10. Fundamentos de probabilidad</a>
+    </li>
+    <li>
+      <a href="cap11.html">11. Probabilidad condicional y Bayes</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Distribuciones
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap12.html">12. Variables aleatorias y esperanza</a>
+    </li>
+    <li>
+      <a href="cap13.html">13. Distribuciones discretas</a>
+    </li>
+    <li>
+      <a href="cap14.html">14. Continuas y la normal</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Integración
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap15.html">15. Del dato a la decisión</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Recursos
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="datos.html">Datos y privacidad</a>
+    </li>
+    <li>
+      <a href="funciones.html">Funciones auxiliares</a>
+    </li>
+    <li>
+      <a href="instalar.html">Instalar R y usar el repositorio</a>
+    </li>
+    <li>
+      <a href="tablas.html">Tablas estadísticas</a>
+    </li>
+    <li>
+      <a href="formulario.html">Formulario</a>
+    </li>
+    <li>
+      <a href="glosario.html">Glosario</a>
+    </li>
+    <li>
+      <a href="guia-proyecto.html">Guía del proyecto ABP</a>
+    </li>
+    <li>
+      <a href="casos-eticos.html">Casos éticos</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="acerca.html">Acerca</a>
+</li>
+<li>
+  <a href="https://github.com/dcastillo024/descriptiva-con-R">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Capítulo 1. La estadística y la naturaleza
+de los datos</h1>
+
+</div>
+
+
+<div class="aviso">
+<p>Esta página reúne el código R del <strong>capítulo 1</strong> del
+libro, en el mismo orden del texto y con sus salidas reales. La
+explicación de cada ejemplo está en el libro. Para trabajar en su
+computadora, descargue el script <a
+href="scripts/cap01.R"><code>cap01.R</code></a> y lea antes la página <a
+href="datos.html">Datos</a>.</p>
+</div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">cargar_registro</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>nf  <span class="ot">&lt;-</span> <span class="fu">notas_finales</span>(reg)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>ing <span class="ot">&lt;-</span> <span class="fu">subset</span>(reg, carrera <span class="sc">==</span> <span class="st">&quot;ING&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>n_rep <span class="ot">&lt;-</span> <span class="fu">sum</span>(ing<span class="sc">$</span>EstadoNota <span class="sc">==</span> <span class="st">&quot;Reprobado&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>n_apr <span class="ot">&lt;-</span> <span class="fu">sum</span>(ing<span class="sc">$</span>EstadoNota <span class="sc">==</span> <span class="st">&quot;Aprobado&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>n_ret <span class="ot">&lt;-</span> <span class="fu">sum</span>(ing<span class="sc">$</span>EstadoNota <span class="sc">==</span> <span class="st">&quot;Retirado&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>t1 <span class="ot">&lt;-</span> n_rep <span class="sc">/</span> (n_rep <span class="sc">+</span> n_apr)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>t2 <span class="ot">&lt;-</span> (n_rep <span class="sc">+</span> n_ret) <span class="sc">/</span> (n_rep <span class="sc">+</span> n_apr <span class="sc">+</span> n_ret)</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>t3 <span class="ot">&lt;-</span> n_rep <span class="sc">/</span> <span class="fu">nrow</span>(ing)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>is231 <span class="ot">&lt;-</span> nf<span class="sc">$</span>Nota[nf<span class="sc">$</span>Curso <span class="sc">==</span> <span class="st">&quot;IS231&quot;</span>]</span></code></pre></div>
+<div id="unidad-estadística-variable-y-observación"
+class="section level2">
+<h2>1.3 Unidad estadística, variable y observación</h2>
+<div id="la-matriz-de-datos" class="section level3">
+<h3>La matriz de datos</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/Record_Unificado_anonimo.csv&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">dim</span>(reg)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; [1] 111417     23</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">head</span>(reg[, <span class="fu">c</span>(<span class="st">&quot;Ano&quot;</span>, <span class="st">&quot;Codigo_carrera&quot;</span>, <span class="st">&quot;Curso&quot;</span>, <span class="st">&quot;EstadoNota&quot;</span>, <span class="st">&quot;Nota&quot;</span>, <span class="st">&quot;Periodo&quot;</span>)], <span class="dv">5</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;    Ano Codigo_carrera   Curso EstadoNota Nota Periodo</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 1 2000           EDUC EDUC107   Aprobado   76       1</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 2 2000           EDUC COMP110   Aprobado   78       1</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 3 2000           EDUC INGL111   Aprobado   79       1</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 4 2000           EDUC LENG105   Aprobado   70       1</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 5 2000           EDUC PSIC100   Aprobado   70       1</span></span></code></pre></div>
+</div>
+</div>
+<div id="población-muestra-parámetro-y-estadístico"
+class="section level2">
+<h2>1.4 Población, muestra, parámetro y estadístico</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>notas <span class="ot">&lt;-</span> <span class="fu">subset</span>(reg, <span class="fu">toupper</span>(Curso) <span class="sc">==</span> <span class="st">&quot;IS231&quot;</span> <span class="sc">&amp;</span> EstadoNota <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Aprobado&quot;</span>, <span class="st">&quot;Reprobado&quot;</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">mean</span>(notas<span class="sc">$</span>Nota)                                   <span class="co"># parámetro: media de la población</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; [1] 76.395</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">replicate</span>(<span class="dv">5</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(notas<span class="sc">$</span>Nota, <span class="dv">30</span>)))         <span class="co"># cinco estadísticos</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; [1] 73.158 80.800 77.765 71.567 74.046</span></span></code></pre></div>
+</div>
+<div id="cómo-se-obtiene-una-muestra" class="section level2">
+<h2>1.5 Cómo se obtiene una muestra</h2>
+<div id="números-aleatorios-en-r" class="section level3">
+<h3>Números aleatorios en R</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">180</span>, <span class="dv">10</span>)                 <span class="co"># 10 números distintos entre 1 y 180</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;  [1] 121  38  45 111  91 108 164 133  31  44</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">180</span>, <span class="dv">10</span>)                 <span class="co"># misma semilla, mismo resultado</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;  [1] 121  38  45 111  91 108 164 133  31  44</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>nf <span class="ot">&lt;-</span> <span class="fu">subset</span>(reg, EstadoNota <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Aprobado&quot;</span>, <span class="st">&quot;Reprobado&quot;</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>nf<span class="sc">$</span>carrera <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;[0-9]+$&quot;</span>, <span class="st">&quot;&quot;</span>, nf<span class="sc">$</span>Codigo_carrera)       <span class="co"># unifica variantes del código</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>nf <span class="ot">&lt;-</span> <span class="fu">subset</span>(nf, carrera <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;ADMN&quot;</span>, <span class="st">&quot;EDUC&quot;</span>, <span class="st">&quot;ENFE&quot;</span>, <span class="st">&quot;ING&quot;</span>, <span class="st">&quot;PSIC&quot;</span>, <span class="st">&quot;TEO&quot;</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>cuota <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">500</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(nf<span class="sc">$</span>carrera)))</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>cuota</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; ADMN EDUC ENFE  ING PSIC  TEO </span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;   76  125   52   48   43  156</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>filas <span class="ot">&lt;-</span> <span class="fu">unlist</span>(<span class="fu">lapply</span>(<span class="fu">names</span>(cuota), <span class="cf">function</span>(cc) <span class="fu">sample</span>(<span class="fu">which</span>(nf<span class="sc">$</span>carrera <span class="sc">==</span> cc), cuota[cc])))</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="fu">table</span>(nf<span class="sc">$</span>carrera[filas])                                   <span class="co"># la muestra respeta las cuotas</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; ADMN EDUC ENFE  ING PSIC  TEO </span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt;   76  125   52   48   43  156</span></span></code></pre></div>
+</div>
+</div>
+<div id="tipos-de-variables" class="section level2">
+<h2>1.7 Tipos de variables</h2>
+<div id="cómo-ve-r-los-tipos-de-variables" class="section level3">
+<h3>Cómo ve R los tipos de variables</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">str</span>(reg[, <span class="fu">c</span>(<span class="st">&quot;Ano&quot;</span>, <span class="st">&quot;Curso&quot;</span>, <span class="st">&quot;EstadoNota&quot;</span>, <span class="st">&quot;Grupo&quot;</span>, <span class="st">&quot;Nota&quot;</span>, <span class="st">&quot;Periodo&quot;</span>)])</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; &#39;data.frame&#39;:    111417 obs. of  6 variables:</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;  $ Ano       : int  2000 2000 2000 2000 2000 2000 2000 2000 2000 2001 ...</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;  $ Curso     : chr  &quot;EDUC107&quot; &quot;COMP110&quot; &quot;INGL111&quot; &quot;LENG105&quot; ...</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  $ EstadoNota: chr  &quot;Aprobado&quot; &quot;Aprobado&quot; &quot;Aprobado&quot; &quot;Aprobado&quot; ...</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;  $ Grupo     : num  1 1 1 1 1 1 1 1 1 1 ...</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;  $ Nota      : num  76 78 79 70 70 84 63 82 83 65 ...</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;  $ Periodo   : num  1 1 1 1 1 1 2 2 3 1 ...</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>periodo <span class="ot">&lt;-</span> <span class="fu">factor</span>(reg<span class="sc">$</span>Periodo)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">class</span>(periodo)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;factor&quot;</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="fu">levels</span>(periodo)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot; &quot;2&quot; &quot;3&quot; &quot;4&quot; &quot;5&quot;</span></span></code></pre></div>
+</div>
+</div>
+<div id="primer-contacto-con-el-registro-de-notas"
+class="section level2">
+<h2>1.9 Primer contacto con el registro de notas</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>te <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(reg<span class="sc">$</span>EstadoNota), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>te[te <span class="sc">&gt;=</span> <span class="dv">5</span>]                      <span class="co"># se omiten los estados con menos de 5 notas</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;                     Aprobado                    Reprobado </span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;                        94171                         6764 </span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;                  En progreso Reconocimiento - Convalidado </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;                         4528                         1940 </span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;                     Retirado                      Tutoría </span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;                         1467                         1363 </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;                  Suficiencia                  Convalidado </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;                          874                          238 </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;                      Tutoria                   En proceso </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;                           47                           22</span></span></code></pre></div>
+</div>
+<div id="datos-sobre-personas-privacidad-desde-el-primer-día"
+class="section level2">
+<h2>1.10 Datos sobre personas: privacidad desde el primer día</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>n_grupo <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">paste</span>(<span class="fu">toupper</span>(reg<span class="sc">$</span>Curso), reg<span class="sc">$</span>Ano))  <span class="co"># notas por curso y año</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">mean</span>(n_grupo <span class="sc">&lt;</span> <span class="dv">5</span>)                       <span class="co"># proporción de combinaciones con &lt; 5</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.53737</span></span></code></pre></div>
+</div>
+<div id="desafío-de-integración-en-r" class="section level2">
+<h2>Desafío de integración en R</h2>
+<p><strong>Diccionario de datos y plan de muestreo.</strong> En este
+desafío usted hará el primer reconocimiento formal de un conjunto de
+datos, como el que se hará con el registro en el proyecto del curso.</p>
+<p><strong>Parte A. Diccionario.</strong> Elija uno de estos conjuntos
+de R: <code>mtcars</code>, <code>chickwts</code>,
+<code>warpbreaks</code>, <code>airquality</code> o <code>iris</code>.
+Construya en R un <em>data frame</em> que sea su <strong>diccionario de
+datos</strong>, con una fila por variable y las columnas: nombre,
+descripción (según la ayuda de R), clase en R, tipo estadístico, escala
+de medición, número de valores faltantes y número de valores distintos.
+Use <code>sapply</code> para las columnas que se pueden calcular.</p>
+<p><strong>Parte B. Registro.</strong> Haga lo mismo con las variables
+<code>Ano</code>, <code>Codigo_carrera</code>, <code>Curso</code>,
+<code>EstadoNota</code>, <code>Grupo</code>, <code>Nota</code>,
+<code>Periodo</code> y <code>TipoPeriodo</code> del registro. Señale al
+menos dos variables cuya clase en R no coincide con su tipo estadístico
+y dos valores sospechosos que convenga revisar en el capítulo 2.</p>
+<p><strong>Parte C. Plan.</strong> Suponga que debe revisar a mano una
+muestra de 200 notas finales del registro para verificar que coinciden
+con las actas en papel. Proponga un diseño de muestreo, justifíquelo en
+un párrafo de 100 a 150 palabras, selecciónela con R (con semilla) y
+muestre su composición por carrera. No muestre grupos con menos de cinco
+casos.</p>
+<p><strong>Entregable.</strong> Un archivo R Markdown que se ejecute sin
+errores, con el informe en HTML o Word.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th>Peso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Diccionario correcto y generado con código</td>
+<td>30 %</td>
+</tr>
+<tr class="even">
+<td>Clasificación correcta de tipos y escalas, con las discrepancias
+señaladas</td>
+<td>30 %</td>
+</tr>
+<tr class="odd">
+<td>Plan de muestreo justificado, reproducible y que respeta la regla de
+privacidad</td>
+<td>25 %</td>
+</tr>
+<tr class="even">
+<td>Redacción clara y documentación del código</td>
+<td>15 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<footer class="pie">Estadística descriptiva y probabilidad con R · IS-231 Estadística Descriptiva · Edición 2027. El código de este sitio se puede usar libremente con fines educativos.</footer>
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

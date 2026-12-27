@@ -1,0 +1,54 @@
+---
+title: "Guía del proyecto ABP: artículo IEEE y tablero"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+## G.1 Propósito
+
+El proyecto de aprendizaje basado en problemas (ABP) del curso pide a equipos de 3 o 4 estudiantes que respondan una pregunta real con el registro académico y comuniquen la respuesta en dos productos: un **artículo científico con formato IEEE** y un **tablero interactivo en R**. Integra todo el libro: depuración (capítulo 2), descripción (Partes II y III), probabilidad y modelos (Partes IV y V) y comunicación ética (capítulo 15).
+
+## G.2 Roles
+
+Cada equipo distribuye cuatro roles: **coordinación** (calendario, integración y entregas), **datos** (importación, depuración, tabla de flujo y diccionario), **análisis** (técnicas, figuras, tablas y verificación de cifras) y **edición** (redacción, formato IEEE y referencias). En equipos de tres se reparte la edición. Cada integrante es autor principal de una sección del artículo y de un componente fuera de su rol, y debe poder explicarlo en la defensa.
+
+## G.3 Fases
+
+| Fase | Entregable | Contenido |
+| --- | --- | --- |
+| F0 | Acta del equipo | Integrantes, roles y tema elegido |
+| F1 | Ficha de proyecto | Hipótesis con medida, umbral y control; resultado que la refutaría; variables con tipo, escala y papel; exclusiones a priori; plan ético |
+| F2 | Script maestro y exploración | R Markdown que importa, depura y explora; tabla de flujo de exclusiones |
+| F3 | Borrador y prototipo | Artículo con todas las secciones y tablero funcional; revisión cruzada entre equipos |
+| F4 | Entrega final y defensa | Artículo generado por el script, tablero, presentación y defensa oral |
+
+*Tabla G.1. Fases del proyecto.*
+
+## G.4 Requisitos del artículo
+
+- Título y autores; **resumen** de menos de 250 palabras con la cifra del hallazgo principal; palabras clave.
+- **Introducción** con justificación e hipótesis explícita, específica, medible y falsable.
+- **Marco metodológico:** conjunto de datos, naturaleza y escala de cada variable, depuración documentada con tabla de flujo, y el apartado obligatorio **3.1 Consideraciones éticas y tratamiento de datos**, con decisiones concretas sobre privacidad, sesgo y honestidad.
+- **Resultados** con al menos tres figuras y dos tablas generadas en R, numeradas e interpretadas.
+- **Conclusiones** que decidan sobre la hipótesis con la cifra y el umbral, y declaren los límites.
+- **Referencias** en formato IEEE numérico.
+
+## G.5 Requisitos del tablero
+
+Panel programado en Shiny o flexdashboard, ejecutable localmente y documentado, con filtros (por ejemplo, carrera y periodo), indicadores globales (nota media, tasa de aprobación, número de registros), al menos un gráfico reactivo y una tabla **agregada**. Antes de mostrar cualquier vista filtrada, el servidor verifica su tamaño y la **suprime si tiene menos de 5 registros**, con un aviso (sección 15.3).
+
+## G.6 Descalificadores
+
+El proyecto se reprueba, con independencia de su calidad técnica, si ocurre cualquiera de estas situaciones:
+
+1\. El artículo contiene cifras que el script no reproduce.
+
+2\. Hay exclusiones de datos no documentadas.
+
+3\. Alguna vista del tablero permite aislar a un individuo.
+
+## G.7 Defensa y uso de inteligencia artificial
+
+En la defensa, cada integrante explica su sección y responde preguntas sobre el código y las decisiones del equipo. El uso de asistentes de inteligencia artificial debe declararse en el artículo: qué herramienta se usó, para qué tareas y cómo se verificó el resultado. El equipo es responsable de cada línea de código y de cada cifra, las haya escrito o no una herramienta.

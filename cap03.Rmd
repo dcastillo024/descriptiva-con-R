@@ -1,0 +1,169 @@
+---
+title: "Capítulo 3. Distribuciones de frecuencias"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 3** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap03.R`](scripts/cap03.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap03-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+ent <- table(floor(nf$Nota))
+n69 <- ent["69"]; n70 <- ent["70"]; n68 <- ent["68"]; n71 <- ent["71"]
+lat <- round(rlnorm(40, log(180), 0.35))
+```
+
+## Introducción
+
+```{r cap03-intro, echo=FALSE}
+v <- as.character(66:72)
+knitr::kable(data.frame(Nota = v, Frecuencia = format(as.numeric(ent[v]), big.mark = " ")),
+             align = c("c", "r"), caption = "Tabla 3.1. Número de notas finales del registro con cada valor entero entre 66 y 72 (las notas con decimales se cuentan en el entero inferior).")
+```
+
+## 3.3 Tablas para variables cualitativas y discretas
+
+### Variables nominales
+
+```{r cap03-estado}
+reg <- cargar_registro()                       # registro con la depuración del capítulo 2
+f_i <- sort(table(reg$EstadoNota), decreasing = TRUE)
+h_i <- prop.table(f_i)
+h_i <- h_i[f_i >= 5]; f_i <- f_i[f_i >= 5]      # se omiten los estados con menos de 5 notas
+data.frame(estado = names(f_i), f = as.vector(f_i), porcentaje = round(100 * as.vector(h_i), 2))
+```
+
+### Variables ordinales
+
+```{r cap03-nivel}
+nf <- notas_finales(reg)
+d  <- nf$Descripción_Nivel
+nf$nivel <- ifelse(grepl("^T[eé]cnico", d, ignore.case = TRUE), "Técnico",
+            ifelse(grepl("^Bachiller", d), "Bachillerato",
+            ifelse(grepl("^Licenciatura", d), "Licenciatura",
+            ifelse(grepl("^Maestr", d, ignore.case = TRUE), "Maestría",
+            ifelse(grepl("^Doctor", d, ignore.case = TRUE), "Doctorado", NA)))))
+nf$nivel <- factor(nf$nivel, ordered = TRUE,
+                   levels = c("Técnico", "Bachillerato", "Licenciatura", "Maestría", "Doctorado"))
+f_i <- table(nf$nivel)
+tab <- data.frame(nivel = names(f_i), f = as.vector(f_i), F = cumsum(as.vector(f_i)),
+                  h = round(as.vector(prop.table(f_i)), 4), H = round(cumsum(as.vector(prop.table(f_i))), 4))
+tab
+sum(is.na(nf$nivel))                           # notas de componentes o cursos sin grado
+```
+
+```{r cap03-nivel-calc, include=FALSE}
+Hb <- tab$H[tab$nivel == "Licenciatura"]
+```
+
+### Variables cuantitativas discretas
+
+```{r cap03-discreta-calc, include=FALSE}
+fallos <- c(0, 1, 0, 2, 0, 0, 1, 3, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1, 5, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0)
+tf <- table(fallos); tvals <- 0:5
+fi <- as.numeric(table(factor(fallos, levels = tvals)))
+```
+
+```{r cap03-discreta}
+fallos <- c(0, 1, 0, 2, 0, 0, 1, 3, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1, 5, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0)
+table(fallos)                                  # falta el 4
+table(factor(fallos, levels = 0:5))            # incluye el 4 con frecuencia 0
+```
+
+## 3.4 Variables continuas: agrupamiento en clases
+
+### La convención de los límites
+
+```{r cap03-ej2-calc, include=FALSE}
+n <- length(lat); R <- max(lat) - min(lat); k <- round(1 + 3.322 * log10(n))
+A <- 50; L0 <- 60; br <- seq(L0, L0 + k * A, A)
+fi2 <- as.numeric(table(cut(lat, br, right = FALSE, include.lowest = TRUE)))
+mc2 <- (br[-1] + br[-length(br)]) / 2
+```
+
+```{r cap03-ej2-r}
+set.seed(2026)
+lat <- round(rlnorm(40, log(180), 0.35))           # los 40 tiempos del ejemplo
+clases <- cut(lat, breaks = seq(60, 360, by = 50), right = FALSE, include.lowest = TRUE)
+table(clases)
+```
+
+### Otras reglas para el número de clases
+
+```{r cap03-reglas}
+nota_ing <- nf$Nota[nf$carrera == "ING"]
+length(nota_ing)
+c(Sturges = nclass.Sturges(nota_ing), Raiz = ceiling(sqrt(length(nota_ing))),
+  Scott = nclass.scott(nota_ing), FD = nclass.FD(nota_ing))
+```
+
+```{r cap03-reglas-calc, include=FALSE}
+ni <- length(nf$Nota[nf$carrera == "ING"])
+```
+
+## 3.6 Tablas de frecuencias en R
+
+```{r cap03-funcion}
+tabla_frec <- function(x, breaks = NULL, digits = 4) {
+  if (!is.null(breaks)) x <- cut(x, breaks = breaks, right = FALSE, include.lowest = TRUE)
+  f <- table(x, useNA = "ifany")
+  data.frame(clase = names(f), f = as.vector(f), h = round(as.vector(f) / sum(f), digits),
+             F = cumsum(as.vector(f)), H = round(cumsum(as.vector(f)) / sum(f), digits))
+}
+tabla_frec(nota_ing, breaks = seq(0, 100, 10))
+```
+
+```{r cap03-ing-calc, include=FALSE}
+ti <- tabla_frec(nf$Nota[nf$carrera == "ING"], breaks = seq(0, 100, 10))
+```
+
+### Tablas con etiquetas legibles
+
+```{r cap03-labels}
+cortes <- c(0, 60, 70, 80, 90, 100)
+nombres <- c("Menos de 60", "60 a menos de 70", "70 a menos de 80", "80 a menos de 90", "90 a 100")
+table(cut(nota_ing, breaks = cortes, labels = nombres, right = FALSE, include.lowest = TRUE))
+```
+
+## 3.7 Tablas que comunican
+
+### Supresión de celdas pequeñas
+
+```{r cap03-supresion}
+f_carr <- sort(table(nf$carrera), decreasing = TRUE)
+publicable <- ifelse(f_carr < 5, "< 5", format(as.vector(f_carr), big.mark = " "))
+data.frame(carrera = names(f_carr), notas = publicable)
+```
+
+```{r cap03-supresion-calc, include=FALSE}
+fc <- table(nf$carrera); pequenas <- names(fc)[fc < 5]
+```
+
+## Desafío de integración en R
+
+**Una tabla que revela.** En este desafío usted usará distribuciones de frecuencias para examinar el registro y comunicar lo que encuentre.
+
+**Parte A. El salto en el 70.** Para las notas finales de cada una de las seis carreras principales (ADMN, EDUC, ENFE, ING, PSIC y TEO), calcule el número de notas en [69, 70) y en [70, 71), y el cociente entre ambos. Presente una tabla con una fila por carrera. ¿El fenómeno aparece en todas?
+
+**Parte B. El efecto de la amplitud.** Para las notas finales de Ingeniería, construya tablas agrupadas con amplitudes de 10, 5 y 2 puntos. ¿Con qué amplitud se hace visible el salto en el 70? Compare con el número de clases que recomiendan las reglas de Sturges y de Freedman-Diaconis.
+
+**Parte C. Informe.** Redacte un párrafo de 150 a 200 palabras para la coordinación académica que describa el hallazgo sin atribuirle una causa que los datos no permiten afirmar, y que proponga qué información adicional haría falta para entenderlo. Respete la regla de supresión de celdas pequeñas.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Tabla por carrera correcta y generada con código | 30 % |
+| Comparación de amplitudes clara y bien interpretada | 25 % |
+| Informe preciso, prudente sobre las causas y con propuestas concretas | 30 % |
+| Presentación de las tablas (títulos, orden, decimales, privacidad) | 15 % |
+

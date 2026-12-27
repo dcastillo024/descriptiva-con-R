@@ -1,0 +1,152 @@
+---
+title: "Capítulo 15. Del dato a la decisión"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 15** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap15.R`](scripts/cap15.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap15-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+```
+
+## 15.1 El ciclo analítico completo
+
+```{r cap15-fig1, echo=FALSE, fig.cap="Figura 15.1. El ciclo analítico. Las flechas punteadas indican los regresos legítimos a etapas anteriores, que deben quedar documentados.", fig.height=3, fig.width=7}
+op <- par(mar = c(0, 0, 0, 0))
+plot(NA, xlim = c(0, 16), ylim = c(0, 4), axes = FALSE, xlab = "", ylab = "")
+et <- c("Pregunta", "Datos", "Plan", "Depuración", "Exploración", "Modelo", "Comunicación", "Decisión")
+xc <- seq(1, 15, length.out = 8)
+for (i in 1:8) {
+  rect(xc[i] - 0.85, 1.6, xc[i] + 0.85, 2.4, col = adjustcolor(if (i %in% c(1, 8)) COL["oro"] else COL["azul"], 0.25), border = COL["azul"])
+  text(xc[i], 2, et[i], cex = 0.68)
+  if (i < 8) arrows(xc[i] + 0.88, 2, xc[i + 1] - 0.88, 2, length = 0.06, col = COL["azul"])
+}
+arrows(xc[5], 1.55, xc[1], 1.55, length = 0.06, lty = 3, col = COL["gris"], code = 2)
+arrows(xc[5], 2.45, xc[4], 2.9, length = 0.06, lty = 3, col = COL["gris"])
+text(xc[3], 1.1, "volver a la pregunta (declarado)", cex = 0.65, col = COL["gris"])
+par(op)
+```
+
+## 15.3 Del script al informe: artículo IEEE y tablero interactivo
+
+### El tablero interactivo
+
+```{r cap15-shiny, eval=FALSE}
+library(shiny)
+N_MIN <- 5
+ui <- fluidPage(
+  selectInput("carrera", "Carrera", choices = sort(unique(nf$carrera))),
+  selectInput("periodo", "Periodo", choices = 1:3),
+  plotOutput("histo"), textOutput("aviso")
+)
+server <- function(input, output) {
+  datos <- reactive(subset(nf, carrera == input$carrera & Periodo == input$periodo))
+  output$histo <- renderPlot({
+    d <- datos()
+    validate(need(nrow(d) >= N_MIN, "Vista suprimida: menos de 5 registros."))
+    hist(d$Nota, main = "", xlab = "Nota")
+  })
+}
+shinyApp(ui, server)
+```
+
+## 15.5 Ejercicio integrador de repaso: ¿reprobamos más que antes?
+
+```{r cap15-serie}
+ed <- subset(nf, carrera == "EDUC" & !is.na(Ano))
+n_ano <- table(ed$Ano)
+tasa_ano <- tapply(ed$EstadoNota == "Reprobado", ed$Ano, mean)
+anos_ok <- as.numeric(names(n_ano)[n_ano >= 100])
+serie <- data.frame(ano = anos_ok, n = as.vector(n_ano[as.character(anos_ok)]), tasa = as.vector(tasa_ano[as.character(anos_ok)]))
+range(serie$ano); nrow(serie)
+round(head(serie, 14), 3)
+```
+
+```{r cap15-fig2, fig.cap="Figura 15.2. Tasa anual de reprobación de las notas finales de la Escuela de Educación (años con al menos 100 notas). Antes de 2000 la tasa es prácticamente cero; desde 2001 oscila entre el 3 % y el 11 %.", fig.height=3.4}
+par_libro()
+plot(serie$ano, 100 * serie$tasa, type = "b", pch = 19, col = COL["azul"], xlab = "Año", ylab = "Reprobación (%)")
+abline(v = 2000.5, lty = 2, col = COL["gris"])
+```
+
+```{r cap15-recta}
+m_todo <- lm(tasa ~ ano, data = serie)
+round(c(pendiente_por_decada = 10 * unname(coef(m_todo)[2]), r = cor(serie$ano, serie$tasa)), 4)
+```
+
+```{r cap15-estados}
+ed_todo <- subset(reg, carrera == "EDUC" & !is.na(Ano))
+epoca <- ifelse(ed_todo$Ano <= 2000, "hasta 2000", "desde 2001")
+estados <- c("Aprobado", "Reprobado", "Retirado", "Tutoría", "Suficiencia")
+table(epoca, ed_todo$EstadoNota)[, estados]   # celdas en 0 o con al menos 5 casos
+```
+
+```{r cap15-estados-calc, include=FALSE}
+ep_rep <- tapply(ed_todo$EstadoNota %in% c("Reprobado", "Retirado", "Tutoría"), epoca, sum)
+ep_n <- table(epoca)
+```
+
+```{r cap15-recta2}
+s01 <- subset(serie, ano >= 2001)
+m01 <- lm(tasa ~ ano, data = s01)
+round(c(pendiente_por_decada = 10 * unname(coef(m01)[2]), r = cor(s01$ano, s01$tasa), R2 = summary(m01)$r.squared), 4)
+dec <- cut(ed$Ano, c(2000, 2010, 2020, 2026), labels = c("2001-2010", "2011-2020", "2021-2025"), right = TRUE)
+round(tapply(ed$EstadoNota == "Reprobado", dec, mean), 4)
+```
+
+```{r cap15-recta2-calc, include=FALSE}
+s01 <- subset(serie, ano >= 2001); m01 <- lm(tasa ~ ano, data = s01)
+dec <- cut(ed$Ano, c(2000, 2010, 2020, 2026), labels = c("2001-2010", "2011-2020", "2021-2025"), right = TRUE)
+t_dec <- tapply(ed$EstadoNota == "Reprobado", dec, mean)
+m_todo <- lm(tasa ~ ano, data = serie)
+```
+
+## 15.6 Hacia la inferencia estadística
+
+```{r cap15-ic}
+y <- nf$Nota; mu <- mean(y)
+set.seed(2026)
+cubre <- replicate(2000, {
+  x <- sample(y, 50)
+  ee <- sd(x) / sqrt(50)
+  (mean(x) - 2 * ee <= mu) & (mu <= mean(x) + 2 * ee)
+})
+mean(cubre)                     # proporción de intervalos que contienen la media real
+```
+
+```{r cap15-ic-calc, include=FALSE}
+y <- nf$Nota; mu <- mean(y); set.seed(2026)
+cubre <- replicate(2000, { x <- sample(y, 50); ee <- sd(x) / sqrt(50); (mean(x) - 2 * ee <= mu) & (mu <= mean(x) + 2 * ee) })
+```
+
+## Desafío de integración en R
+
+**Proyecto final: artículo y tablero.** Este desafío es, en pequeño, el proyecto del curso.
+
+**Parte A. Ficha.** Elija una pregunta sobre el registro, escriba la hipótesis con su medida y su umbral, el resultado que la refutaría, las variables con su escala y los criterios de exclusión. Todo antes de calcular.
+
+**Parte B. Artículo.** Escriba un artículo de 4 a 6 páginas con formato IEEE (puede usar la plantilla del curso o el formato `word_document` con la estructura de la sección 15.3), con al menos tres figuras y dos tablas generadas por el script, todas las cifras en código en línea y el apartado 3.1.
+
+**Parte C. Tablero.** Construya un tablero Shiny con al menos dos filtros, tres indicadores, un gráfico reactivo y una tabla agregada, con supresión de toda vista de menos de 5 registros. Pruébelo con una combinación de filtros que deje menos de 5 registros.
+
+**Parte D. Defensa.** Prepare una presentación de 10 minutos que explique la pregunta, la decisión sobre la hipótesis, los límites y una decisión ética que tomó durante el análisis.
+
+**Entregable.** El script maestro, el artículo generado por él, el código del tablero y la presentación.
+
+| Criterio | Peso |
+| --- | --- |
+| Pregunta, hipótesis y ficha previa | 15 % |
+| Artículo: método, resultados y conclusiones correctos y reproducibles | 30 % |
+| Tablero funcional con protección de privacidad comprobada | 25 % |
+| Apartado ético con decisiones concretas | 15 % |
+| Defensa clara y fundamentada | 15 % |
+

@@ -1,0 +1,52 @@
+---
+title: "Tablas estadísticas"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+Las tablas se generaron con R. En la práctica se recomienda usar directamente `pbinom`, `ppois` y `pnorm`; las tablas sirven para trabajar sin computadora y para ver de un vistazo cómo cambian las distribuciones con sus parámetros.
+
+## C.1 Distribución binomial acumulada
+
+Valores de $P(X \le k)$ para $X \sim B(n, p)$.
+
+```{r apC-binom, echo=FALSE, results="asis"}
+ps <- c(0.05, 0.10, 0.20, 0.30, 0.40, 0.50)
+for (n in c(5, 10, 15, 20)) {
+  m <- sapply(ps, function(p) pbinom(0:n, n, p))
+  df <- data.frame(k = 0:n, formatC(m, format = "f", digits = 4, decimal.mark = ","))
+  names(df) <- c("k", paste0("p = ", formatC(ps, format = "f", digits = 2, decimal.mark = ",")))
+  cat("\n\n**n = ", n, "**\n\n", sep = "")
+  print(knitr::kable(df, align = "r"))
+}
+```
+
+## C.2 Distribución de Poisson acumulada
+
+Valores de $P(X \le k)$ para $X \sim \text{Poisson}(\lambda)$.
+
+```{r apC-pois, echo=FALSE}
+ls <- c(0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10)
+m <- sapply(ls, function(l) ppois(0:15, l))
+df <- data.frame(k = 0:15, formatC(m, format = "f", digits = 4, decimal.mark = ","))
+names(df) <- c("k", formatC(ls, format = "fg", decimal.mark = ","))
+knitr::kable(df, align = "r")
+```
+
+*Los encabezados son los valores de λ.*
+
+## C.3 Distribución normal estándar acumulada
+
+Valores de $\Phi(z) = P(Z \le z)$. La fila da el entero y la primera cifra decimal de $z$; la columna, la segunda cifra decimal. Para $z$ negativo, $\Phi(-z) = 1 - \Phi(z)$.
+
+```{r apC-norm, echo=FALSE}
+filas <- seq(0, 3.4, by = 0.1); cols <- seq(0, 0.09, by = 0.01)
+m <- outer(filas, cols, function(a, b) pnorm(a + b))
+df <- data.frame(z = formatC(filas, format = "f", digits = 1, decimal.mark = ","), formatC(m, format = "f", digits = 4, decimal.mark = ","))
+names(df) <- c("z", formatC(cols, format = "f", digits = 2, decimal.mark = ","))
+knitr::kable(df, align = "r")
+```
+
+**Valores críticos frecuentes.** $z_{0{,}90}$ = `r f(qnorm(0.90), 3)`; $z_{0{,}95}$ = `r f(qnorm(0.95), 3)`; $z_{0{,}975}$ = `r f(qnorm(0.975), 3)`; $z_{0{,}99}$ = `r f(qnorm(0.99), 3)`; $z_{0{,}995}$ = `r f(qnorm(0.995), 3)`.

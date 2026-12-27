@@ -1,0 +1,137 @@
+---
+title: "Capítulo 1. La estadística y la naturaleza de los datos"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 1** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap01.R`](scripts/cap01.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap01-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+ing <- subset(reg, carrera == "ING")
+n_rep <- sum(ing$EstadoNota == "Reprobado")
+n_apr <- sum(ing$EstadoNota == "Aprobado")
+n_ret <- sum(ing$EstadoNota == "Retirado")
+t1 <- n_rep / (n_rep + n_apr)
+t2 <- (n_rep + n_ret) / (n_rep + n_apr + n_ret)
+t3 <- n_rep / nrow(ing)
+is231 <- nf$Nota[nf$Curso == "IS231"]
+```
+
+## 1.3 Unidad estadística, variable y observación
+
+### La matriz de datos
+
+```{r cap01-head}
+reg <- read.csv("data/Record_Unificado_anonimo.csv", encoding = "UTF-8")
+dim(reg)
+head(reg[, c("Ano", "Codigo_carrera", "Curso", "EstadoNota", "Nota", "Periodo")], 5)
+```
+
+## 1.4 Población, muestra, parámetro y estadístico
+
+```{r cap01-muestras-calc, include=FALSE}
+set.seed(2026)
+mu231 <- mean(is231)
+xb5   <- replicate(5, mean(sample(is231, 30)))
+```
+
+```{r cap01-muestras}
+notas <- subset(reg, toupper(Curso) == "IS231" & EstadoNota %in% c("Aprobado", "Reprobado"))
+mean(notas$Nota)                                   # parámetro: media de la población
+set.seed(2026)
+replicate(5, mean(sample(notas$Nota, 30)))         # cinco estadísticos
+```
+
+## 1.5 Cómo se obtiene una muestra
+
+### Números aleatorios en R
+
+```{r cap01-sample}
+set.seed(2026)
+sample(1:180, 10)                 # 10 números distintos entre 1 y 180
+set.seed(2026)
+sample(1:180, 10)                 # misma semilla, mismo resultado
+```
+
+```{r cap01-estrat-calc, include=FALSE}
+nf2 <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+prop_c <- prop.table(table(nf2$carrera))
+```
+
+```{r cap01-estrat}
+nf <- subset(reg, EstadoNota %in% c("Aprobado", "Reprobado"))
+nf$carrera <- sub("[0-9]+$", "", nf$Codigo_carrera)       # unifica variantes del código
+nf <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+cuota <- round(500 * prop.table(table(nf$carrera)))
+cuota
+set.seed(2026)
+filas <- unlist(lapply(names(cuota), function(cc) sample(which(nf$carrera == cc), cuota[cc])))
+table(nf$carrera[filas])                                   # la muestra respeta las cuotas
+```
+
+## 1.7 Tipos de variables
+
+### Cómo ve R los tipos de variables
+
+```{r cap01-str}
+str(reg[, c("Ano", "Curso", "EstadoNota", "Grupo", "Nota", "Periodo")])
+```
+
+```{r cap01-factor}
+periodo <- factor(reg$Periodo)
+class(periodo)
+levels(periodo)
+```
+
+## 1.9 Primer contacto con el registro de notas
+
+```{r cap01-estado}
+te <- sort(table(reg$EstadoNota), decreasing = TRUE)
+te[te >= 5]                      # se omiten los estados con menos de 5 notas
+```
+
+```{r cap01-estado-calc, include=FALSE}
+te <- table(reg$EstadoNota)
+p_apr <- (te["Aprobado"]) / sum(te)
+```
+
+## 1.10 Datos sobre personas: privacidad desde el primer día
+
+```{r cap01-celdas}
+n_grupo <- table(paste(toupper(reg$Curso), reg$Ano))  # notas por curso y año
+mean(n_grupo < 5)                       # proporción de combinaciones con < 5
+```
+
+```{r cap01-celdas-calc, include=FALSE}
+ng <- table(paste(toupper(reg$Curso), reg$Ano))
+```
+
+## Desafío de integración en R
+
+**Diccionario de datos y plan de muestreo.** En este desafío usted hará el primer reconocimiento formal de un conjunto de datos, como el que se hará con el registro en el proyecto del curso.
+
+**Parte A. Diccionario.** Elija uno de estos conjuntos de R: `mtcars`, `chickwts`, `warpbreaks`, `airquality` o `iris`. Construya en R un *data frame* que sea su **diccionario de datos**, con una fila por variable y las columnas: nombre, descripción (según la ayuda de R), clase en R, tipo estadístico, escala de medición, número de valores faltantes y número de valores distintos. Use `sapply` para las columnas que se pueden calcular.
+
+**Parte B. Registro.** Haga lo mismo con las variables `Ano`, `Codigo_carrera`, `Curso`, `EstadoNota`, `Grupo`, `Nota`, `Periodo` y `TipoPeriodo` del registro. Señale al menos dos variables cuya clase en R no coincide con su tipo estadístico y dos valores sospechosos que convenga revisar en el capítulo 2.
+
+**Parte C. Plan.** Suponga que debe revisar a mano una muestra de 200 notas finales del registro para verificar que coinciden con las actas en papel. Proponga un diseño de muestreo, justifíquelo en un párrafo de 100 a 150 palabras, selecciónela con R (con semilla) y muestre su composición por carrera. No muestre grupos con menos de cinco casos.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Diccionario correcto y generado con código | 30 % |
+| Clasificación correcta de tipos y escalas, con las discrepancias señaladas | 30 % |
+| Plan de muestreo justificado, reproducible y que respeta la regla de privacidad | 25 % |
+| Redacción clara y documentación del código | 15 % |
+

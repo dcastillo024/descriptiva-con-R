@@ -1,0 +1,308 @@
+---
+title: "Capítulo 5. Medidas de tendencia central y de posición"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 5** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap05.R`](scripts/cap05.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap05-setup, results='hide'}
+set.seed(2026)
+reg <- read.csv(.p("data/Record_Unificado_anonimo.csv"), encoding = "UTF-8")
+reg$Curso   <- toupper(reg$Curso)
+reg$carrera <- sub("[0-9]+$", "", reg$Codigo_carrera)
+notas  <- subset(reg, EstadoNota %in% c("Aprobado", "Reprobado"))
+is231  <- notas$Nota[notas$Curso == "IS231"]
+n231   <- length(is231)
+rep231 <- sum(is231 < 70)
+moda_v <- function(x) { t <- table(x); as.numeric(names(t)[t == max(t)]) }
+mo231  <- moda_v(is231); fmo231 <- max(table(is231))
+q231   <- quantile(is231, c(0.10, 0.25, 0.50, 0.75, 0.90))
+tr231  <- mean(is231, trim = 0.10)
+
+# Datos de latencias (ejemplo 5.1)
+lat <- c(112, 98, 105, 120, 101, 97, 115, 108, 1250, 104)
+```
+
+## 5.2 La media aritmética
+
+### La media en R
+
+```{r cap05-media-r}
+lat <- c(112, 98, 105, 120, 101, 97, 115, 108, 1250, 104)
+mean(lat)
+sum(lat - mean(lat))          # propiedad 1: prácticamente cero
+mean(lat / 1000)              # propiedad 3: en segundos
+```
+
+```{r cap05-media-na}
+x <- c(80, 75, NA, 92)
+mean(x)
+mean(x, na.rm = TRUE)
+```
+
+## 5.3 La mediana
+
+```{r cap05-mediana-r}
+sort(lat)
+median(lat)
+median(c(lat[-9], 1250000))   # el valor extremo no mueve la mediana
+```
+
+### Media y mediana en el curso IS-231
+
+```{r cap05-is231}
+reg <- read.csv("data/Record_Unificado_anonimo.csv", encoding = "UTF-8")
+reg$Curso <- toupper(reg$Curso)
+notas <- subset(reg, EstadoNota %in% c("Aprobado", "Reprobado"))
+is231 <- notas$Nota[notas$Curso == "IS231"]
+length(is231)
+c(media = mean(is231), mediana = median(is231))
+```
+
+```{r cap05-fig1, fig.cap="Figura 5.1. Notas finales de IS-231 en el registro anonimizado (n = 180). Las clases bajas son más anchas para que ninguna contenga menos de cinco notas; por eso el eje vertical muestra densidad (capítulo 4). Las líneas marcan la media (roja), la mediana (azul) y la moda (dorada).", fig.height=3.9}
+cortes <- c(0, 50, 70, 75, 80, 85, 90, 95, 100)
+min(table(cut(is231, cortes, right = FALSE, include.lowest = TRUE)))  # ninguna clase con < 5
+par_libro()
+hist(is231, breaks = cortes, right = FALSE, freq = FALSE, col = "grey85", border = "white",
+     main = "", xlab = "Nota final", ylab = "Densidad")
+abline(v = mean(is231), col = COL["rojo"], lwd = 2.5)
+abline(v = median(is231), col = COL["azul"], lwd = 2.5, lty = 2)
+abline(v = 70, col = COL["oro"], lwd = 2.5, lty = 3)
+legend("topleft", c("Media", "Mediana", "Moda"), col = COL[c("rojo", "azul", "oro")],
+       lwd = 2.5, lty = c(1, 2, 3), bty = "n")
+```
+
+## 5.4 La moda
+
+```{r cap05-moda-nominal}
+reg$carrera   <- sub("[0-9]+$", "", reg$Codigo_carrera)    # unifica variantes de código
+notas$carrera <- sub("[0-9]+$", "", notas$Codigo_carrera)
+head(sort(table(reg$carrera), decreasing = TRUE), 4)
+```
+
+```{r cap05-moda-fun}
+moda <- function(x) {
+  t <- table(x)
+  names(t)[t == max(t)]       # devuelve todas las modas si hay empate
+}
+moda(is231)
+max(table(is231))             # cuántas veces aparece
+```
+
+### Distribuciones con más de una moda
+
+```{r cap05-fig2, fig.cap="Figura 5.2. Duración de 272 erupciones del géiser Old Faithful (conjunto faithful). La distribución es bimodal: hay erupciones cortas, de unos 2 minutos, y largas, de unos 4,5 minutos. La media (línea roja) cae en una zona donde casi no hay erupciones.", fig.height=3.6}
+erup <- faithful$eruptions
+par_libro()
+hist(erup, breaks = 20, freq = FALSE, col = "grey85", border = "white",
+     main = "", xlab = "Duración de la erupción (min)", ylab = "Densidad")
+lines(density(erup), col = COL["azul"], lwd = 2)
+abline(v = mean(erup), col = COL["rojo"], lwd = 2.5)
+c(media = mean(erup), mediana = median(erup))
+```
+
+## 5.5 Media, mediana y moda en datos agrupados
+
+```{r cap05-agrupada, include=FALSE}
+ing <- notas$Nota[notas$carrera == "ING"]
+br  <- seq(0, 100, 10)
+fi  <- as.numeric(table(cut(ing, br, right = FALSE, include.lowest = TRUE)))
+mc  <- br[-1] - 5
+Fi  <- cumsum(fi); N <- sum(fi)
+tab <- data.frame(Clase = paste0("[", br[-11], ", ", br[-1], ifelse(br[-1] == 100, "]", ")")),
+                  Marca = mc, f = fi, F = Fi, fx = mc * fi)
+xg  <- sum(mc * fi) / N
+k   <- which(Fi >= N / 2)[1]                     # clase mediana
+Meg <- br[k] + (N / 2 - c(0, Fi)[k]) / fi[k] * 10
+m   <- which.max(fi); d1 <- fi[m] - fi[m - 1]; d2 <- fi[m] - c(fi, 0)[m + 1]
+Mog <- br[m] + d1 / (d1 + d2) * 10
+```
+
+```{r cap05-tabla-agr, echo=FALSE}
+tt <- tab; tt$f <- format(tt$f, big.mark = "\u00a0"); tt$F <- format(tt$F, big.mark = "\u00a0")
+tt$fx <- format(tt$fx, big.mark = "\u00a0")
+names(tt) <- c("Clase", "Marca $x_i$", "$f_i$", "$F_i$", "$x_i f_i$")
+knitr::kable(tt, align = c("l", "r", "r", "r", "r"),
+  caption = paste0("Tabla 5.1. Notas de los estudiantes de Ingeniería agrupadas en clases de 10 puntos (n = ", format(N, big.mark = "\u00a0"), ")."))
+```
+
+```{r cap05-fig3, fig.cap="Figura 5.3. Ojiva de las notas de los estudiantes de Ingeniería (tabla 5.1). La mediana agrupada es el valor de la nota donde la ojiva alcanza el 50 % de los datos; de la misma forma se leen el primer y el tercer cuartil (25 % y 75 %).", fig.height=3.8}
+par_libro()
+plot(br, c(0, Fi) / N * 100, type = "b", pch = 16, col = COL["azul"], lwd = 2,
+     xlab = "Nota (límite superior de clase)", ylab = "Porcentaje acumulado", ylim = c(0, 100))
+abline(h = c(25, 50, 75), lty = 3, col = "grey50")
+segments(Meg, 0, Meg, 50, col = COL["rojo"], lwd = 2, lty = 2)
+text(Meg, 5, "Me", pos = 2, col = COL["rojo"])
+```
+
+## 5.6 Elegir la medida de centro
+
+### La forma de la distribución
+
+```{r cap05-fig4, fig.cap="Figura 5.4. Posición de la media (roja), la mediana (azul) y la moda (dorada) en una distribución con asimetría positiva, una simétrica y una con asimetría negativa. La media se desplaza siempre hacia la cola larga.", fig.height=3.1, fig.width=7}
+set.seed(2026)
+datos <- list("Asimetría positiva" = rgamma(5000, 2, 0.5),
+              "Simétrica" = rnorm(5000, 10, 2),
+              "Asimetría negativa" = 20 - rgamma(5000, 2, 0.5))
+op <- par(mfrow = c(1, 3), mar = c(3.5, 1, 2, 0.5), las = 1, cex.axis = 0.8)
+for (nm in names(datos)) {
+  x <- datos[[nm]]; d <- density(x)
+  plot(d, main = nm, xlab = "", ylab = "", yaxt = "n", lwd = 2, cex.main = 0.95)
+  abline(v = mean(x), col = COL["rojo"], lwd = 2)
+  abline(v = median(x), col = COL["azul"], lwd = 2, lty = 2)
+  abline(v = d$x[which.max(d$y)], col = COL["oro"], lwd = 2, lty = 3)
+}
+par(op)
+```
+
+## 5.7 Medias robustas: recortada y winsorizada
+
+```{r cap05-recortada}
+mean(lat, trim = 0.10)         # recorta 1 dato de cada extremo (10 % de 10)
+lat_w <- pmin(pmax(lat, sort(lat)[2]), sort(lat)[9])   # winsorizada al 10 %
+lat_w
+mean(lat_w)
+```
+
+## 5.8 La media ponderada y el promedio de promedios
+
+```{r cap05-pond-calc, include=FALSE}
+comp <- c(parciales = 78, laboratorios = 92, proyecto = 88, cotidiano = 95)
+peso <- c(30, 30, 25, 15)
+nf <- weighted.mean(comp, peso)
+```
+
+```{r cap05-pond}
+comp <- c(parciales = 78, laboratorios = 92, proyecto = 88, cotidiano = 95)
+weighted.mean(comp, w = c(30, 30, 25, 15))
+```
+
+### El promedio de promedios
+
+```{r cap05-prom-prom}
+medias <- tapply(notas$Nota, notas$carrera, mean)
+tam    <- table(notas$carrera)
+medias <- medias[tam >= 30]; tam <- tam[tam >= 30]     # carreras con al menos 30 notas
+round(medias, 2)
+mean(medias)                                  # promedio de promedios (incorrecto)
+weighted.mean(medias, w = tam)                # ponderado por tamaño
+mean(notas$Nota[notas$carrera %in% names(tam)])  # media de todas las notas
+```
+
+```{r cap05-prom-prom2, include=FALSE}
+pp <- mean(medias); pw <- weighted.mean(medias, w = tam)
+```
+
+## 5.9 Medias geométrica y armónica
+
+### La media geométrica: promediar tasas de crecimiento
+
+```{r cap05-geom-calc, include=FALSE}
+na <- table(notas$Ano)[as.character(2020:2025)]
+g  <- as.numeric(na[-1]) / as.numeric(na[-6])
+mg <- exp(mean(log(g)))
+```
+
+```{r cap05-geom}
+n_ano <- table(notas$Ano)[as.character(2020:2025)]
+g <- as.numeric(n_ano[-1]) / as.numeric(n_ano[-6])   # factores de cambio anual
+round(g, 3)
+exp(mean(log(g)))     # media geométrica: exponencial de la media de los logaritmos
+```
+
+### La media armónica: promediar razones
+
+```{r cap05-armonica}
+v <- c(50, 10)
+1 / mean(1 / v)                 # media armónica
+c(MA = mean(v), MG = exp(mean(log(v))), MH = 1 / mean(1 / v))
+```
+
+## 5.10 Cuantiles: cuartiles, deciles y percentiles
+
+### Cómo se calculan
+
+```{r cap05-cuant-calc, include=FALSE}
+ls_ <- sort(lat); h1 <- 1 + 9 * 0.25; h3 <- 1 + 9 * 0.75; h9 <- 1 + 9 * 0.9
+```
+
+```{r cap05-quantile}
+quantile(lat, probs = c(0.25, 0.50, 0.75, 0.90))
+quantile(lat, probs = 0.25, type = 6)   # otra convención: posición (n + 1) p
+```
+
+### Los percentiles en sistemas: p95 y p99
+
+```{r cap05-p99}
+set.seed(2026)
+lat_sim <- rlnorm(100000, meanlog = log(100), sdlog = 0.5)   # latencias simuladas (ms)
+round(c(media = mean(lat_sim), quantile(lat_sim, c(0.50, 0.95, 0.99))), 1)
+```
+
+### Cuantiles en IS-231
+
+```{r cap05-q231}
+quantile(is231, probs = c(0.10, 0.25, 0.50, 0.75, 0.90))
+summary(is231)
+```
+
+## 5.11 Rango percentil y resumen de cinco números
+
+### El rango percentil de un valor
+
+```{r cap05-ecdf}
+Fn <- ecdf(is231)
+Fn(c(70, 80, 85, 95))          # proporción de notas menores o iguales
+```
+
+```{r cap05-fig5, fig.cap="Figura 5.5. Función de distribución empírica de las notas de IS-231. Para cada nota del eje horizontal, la curva indica la proporción de notas menores o iguales. Las líneas punteadas marcan los cuartiles: donde la curva alcanza 0,25, 0,50 y 0,75.", fig.height=3.7}
+par_libro()
+plot(Fn, verticals = TRUE, do.points = FALSE, col = COL["azul"], lwd = 2,
+     main = "", xlab = "Nota final", ylab = "Proporción acumulada")
+q <- quantile(is231, c(0.25, 0.5, 0.75))
+segments(q, 0, q, c(0.25, 0.5, 0.75), lty = 3); segments(0, c(0.25, 0.5, 0.75), q, c(0.25, 0.5, 0.75), lty = 3)
+```
+
+### El resumen de cinco números
+
+```{r cap05-fivenum}
+fivenum(is231)
+```
+
+### Resúmenes por grupos
+
+```{r cap05-grupos}
+cursos <- c("IS231", "IS241", "MATS321")
+sub <- subset(notas, Curso %in% cursos)
+res <- function(x) c(n = length(x), media = mean(x), mediana = median(x),
+                     Q1 = quantile(x, 0.25, names = FALSE), Q3 = quantile(x, 0.75, names = FALSE))
+round(t(sapply(split(sub$Nota, sub$Curso), res)), 1)
+```
+
+## Desafío de integración en R
+
+**¿Cuál es la nota típica?** En este desafío usted preparará, para la coordinación académica, un informe sobre el centro y la posición de las notas de los cursos de estadística del registro.
+
+**Parte A. Función de resumen.** Escriba una función `resumen_centro(x)` que devuelva, para un vector numérico, el tamaño, la media, la mediana, la moda (todas, si hay empate), la media recortada al 10 %, los percentiles 10, 25, 75 y 90, y la proporción de datos por debajo de 70. La función debe manejar valores faltantes e informar cuántos se descartaron.
+
+**Parte B. Aplicación.** Use la función con los cursos del registro cuyo nombre contiene «Estadística» y que tienen al menos 30 notas finales. Presente una tabla con una fila por curso y un gráfico que compare las medianas y los cuartiles de los cursos (por ejemplo, un gráfico de puntos con segmentos de $Q_1$ a $Q_3$).
+
+**Parte C. Informe.** Redacte un texto de 150 a 200 palabras dirigido a la coordinación que responda: ¿cuál es la nota típica en estos cursos?, ¿en qué cursos difieren más la media y la mediana y por qué?, ¿qué grupo de estudiantes no queda representado por el centro? Siga las cuatro preguntas de la sección 5.12 y la regla de no mostrar grupos con menos de cinco casos.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| La función es correcta, maneja `NA` y está documentada | 30 % |
+| Tabla y gráfico correctos, con filtros explícitos y n por curso | 25 % |
+| Interpretación de la relación entre media, mediana y forma | 25 % |
+| Informe claro, en contexto, honesto sobre lo que no muestra el centro | 20 % |
+

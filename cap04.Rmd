@@ -1,0 +1,214 @@
+---
+title: "Capítulo 4. Representación gráfica de los datos"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 4** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap04.R`](scripts/cap04.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap04-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+seis <- c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO")
+nf6 <- subset(nf, carrera %in% seis)
+apr <- sort(tapply(nf6$EstadoNota == "Aprobado", nf6$carrera, mean))
+rep <- 1 - apr
+```
+
+## Introducción
+
+```{r cap04-fig1, fig.cap="Figura 4.1. La misma información, dos impresiones. Ambos gráficos muestran la tasa de aprobación de las notas finales por carrera. En el de la izquierda el eje vertical empieza en 86 %; en el de la derecha, en 0 %.", fig.height=3.5, fig.width=7}
+nf6 <- subset(notas_finales(), carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+apr <- sort(tapply(nf6$EstadoNota == "Aprobado", nf6$carrera, mean))   # tasa de aprobación
+op <- par(mfrow = c(1, 2), mar = c(4, 4.2, 2.2, 0.5), las = 1, cex.axis = 0.8)
+col_b <- ifelse(names(apr) == "ING", COL["rojo"], COL["azul"])
+barplot(100 * apr, ylim = c(86, 96), xpd = FALSE, col = col_b, border = NA,
+        ylab = "Aprobación (%)", main = "Eje desde 86 %", cex.main = 0.95); box(bty = "l")
+barplot(100 * apr, ylim = c(0, 100), col = col_b, border = NA,
+        ylab = "Aprobación (%)", main = "Eje desde 0 %", cex.main = 0.95)
+par(op)
+```
+
+## 4.2 Gráficos para variables cualitativas
+
+### Gráfico de barras
+
+```{r cap04-fig2, fig.cap="Figura 4.2. Notas finales del registro por carrera (carreras con al menos 100 notas). Las barras horizontales ordenadas de menor a mayor facilitan la lectura y la comparación.", fig.height=3.6}
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+f_c <- sort(table(nf$carrera))
+f_c <- f_c[f_c >= 100]
+par(mar = c(4.2, 5, 1, 1), las = 1, cex.axis = 0.85)
+barplot(f_c / 1000, horiz = TRUE, col = COL["azul"], border = NA,
+        xlab = "Notas finales (miles)")
+```
+
+### Gráfico de sectores
+
+```{r cap04-fig3, fig.cap="Figura 4.3. Participación de mercado de cuatro navegadores en una empresa (datos ilustrativos). En el gráfico de sectores es difícil decir cuál es mayor; en el de barras, la respuesta es inmediata.", fig.height=3.2, fig.width=7}
+cuota <- c(Navegador_A = 27, Navegador_B = 25, Navegador_C = 24.5, Navegador_D = 23.5)
+op <- par(mfrow = c(1, 2), mar = c(1, 1, 1, 1), cex = 0.8)
+pie(cuota, labels = c("A", "B", "C", "D"), col = c(COL["azul"], COL["oro"], COL["verde"], COL["gris"]),
+    border = "white")
+par(mar = c(4, 3.5, 1, 1), las = 1)
+barplot(cuota, names.arg = c("A", "B", "C", "D"), col = COL["azul"], border = NA, ylab = "%")
+par(op)
+```
+
+### Diagrama de Pareto
+
+```{r cap04-pareto-calc, include=FALSE}
+tk <- c(Red = 48, Acceso = 31, Correo = 22, Impresoras = 9, Hardware = 6, Otros = 4)
+ac <- cumsum(tk) / sum(tk)
+```
+
+```{r cap04-fig4, fig.cap="Figura 4.4. Diagrama de Pareto de los tickets de soporte de un mes. Las barras muestran la frecuencia de cada categoría y la línea, el porcentaje acumulado (eje derecho).", fig.height=3.6}
+tk <- c(Red = 48, Acceso = 31, Correo = 22, Impresoras = 9, Hardware = 6, Otros = 4)
+par(mar = c(4, 4.2, 1, 4.2), las = 1, cex.axis = 0.85)
+x <- barplot(tk, col = COL["azul"], border = NA, ylim = c(0, sum(tk)), ylab = "Tickets")
+lines(x, cumsum(tk), type = "b", pch = 16, col = COL["rojo"], lwd = 2)
+axis(4, at = seq(0, sum(tk), length.out = 5), labels = paste0(seq(0, 100, 25), " %"))
+abline(h = 0.8 * sum(tk), lty = 3, col = "grey50")
+```
+
+## 4.3 Histograma, polígono de frecuencias y ojiva
+
+### Ojiva
+
+```{r cap04-fig5, fig.cap="Figura 4.5. Los 40 tiempos de respuesta del ejemplo 3.2. Izquierda: histograma con el polígono de frecuencias superpuesto. Derecha: ojiva (frecuencia relativa acumulada); la línea punteada lee que el 50 % de las solicitudes tardó menos de unos 180 ms.", fig.height=3.4, fig.width=7}
+set.seed(2026)
+lat <- round(rlnorm(40, log(180), 0.35))
+br  <- seq(60, 360, by = 50)
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 1, 1), las = 1, cex.axis = 0.8)
+h <- hist(lat, breaks = br, right = FALSE, col = "grey85", border = "white",
+          main = "", xlab = "Tiempo de respuesta (ms)", ylab = "Frecuencia")
+mc <- c(br[1] - 25, h$mids, br[length(br)] + 25)          # marcas con clases vacías en los extremos
+lines(mc, c(0, h$counts, 0), type = "b", pch = 16, col = COL["rojo"], lwd = 2)
+plot(br, c(0, cumsum(h$counts)) / 40, type = "b", pch = 16, col = COL["azul"], lwd = 2,
+     xlab = "Tiempo de respuesta (ms)", ylab = "Frecuencia relativa acumulada", ylim = c(0, 1))
+abline(h = 0.5, lty = 3);
+par(op)
+```
+
+### El número de clases cambia lo que se ve
+
+```{r cap04-fig6, fig.cap="Figura 4.6. Notas finales de Ingeniería con clases de 10, 5 y 1 punto. Con clases de 10 la distribución parece suave; con clases de 1 aparece el pico en 70, la nota mínima de aprobación, y la acumulación en 100.", fig.height=2.9, fig.width=7}
+nota_ing <- nf$Nota[nf$carrera == "ING"]
+op <- par(mfrow = c(1, 3), mar = c(4, 3.6, 2, 0.5), las = 1, cex.axis = 0.75)
+for (a in c(10, 5, 1))
+  hist(nota_ing, breaks = seq(0, 100, a), right = FALSE, include.lowest = TRUE,
+       col = COL["azul"], border = NA, main = paste("Clases de", a), cex.main = 0.9,
+       xlab = "Nota", ylab = "")
+par(op)
+```
+
+## 4.4 Histogramas con clases de distinta amplitud
+
+```{r cap04-fig7, fig.cap="Figura 4.7. Notas finales de Ingeniería con clases de distinta amplitud: [0, 60), [60, 70), [70, 80), [80, 90) y [90, 100]. Izquierda: altura igual a la frecuencia (incorrecto); la primera clase parece enorme. Derecha: altura igual a la densidad (correcto); el área de cada rectángulo es proporcional a su frecuencia.", fig.height=3.3, fig.width=7}
+cortes <- c(0, 60, 70, 80, 90, 100)
+fi <- table(cut(nota_ing, cortes, right = FALSE, include.lowest = TRUE))
+op <- par(mfrow = c(1, 2), mar = c(4, 4.4, 2, 0.5), las = 1, cex.axis = 0.8)
+plot(NA, xlim = c(0, 100), ylim = c(0, max(fi)), xlab = "Nota", ylab = "Frecuencia",
+     main = "Incorrecto", cex.main = 0.9)
+rect(cortes[-6], 0, cortes[-1], fi, col = COL["rojo"], border = "white")
+hist(nota_ing, breaks = cortes, right = FALSE, include.lowest = TRUE, freq = FALSE,
+     col = COL["azul"], border = "white", main = "Correcto", cex.main = 0.9,
+     xlab = "Nota", ylab = "Densidad")
+par(op)
+```
+
+```{r cap04-fig7-calc, include=FALSE}
+fi7 <- as.numeric(table(cut(nf$Nota[nf$carrera == "ING"], c(0, 60, 70, 80, 90, 100), right = FALSE, include.lowest = TRUE)))
+```
+
+## 4.5 Tallo y hojas y gráfico de puntos
+
+### Diagrama de tallo y hojas
+
+```{r cap04-stem}
+stem(lat)
+```
+
+### Gráfico de puntos
+
+```{r cap04-fig8, fig.cap="Figura 4.8. Gráfico de puntos de las pruebas fallidas en 30 compilaciones nocturnas (ejemplo 3.1). Cada punto es una noche.", fig.height=2.4}
+fallos <- c(0, 1, 0, 2, 0, 0, 1, 3, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1, 5, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0)
+par(mar = c(4, 1, 0.5, 1), cex.axis = 0.85)
+stripchart(fallos, method = "stack", pch = 16, col = COL["azul"], offset = 0.6, at = 0.1,
+           xlab = "Pruebas fallidas en la noche", xlim = c(0, 5))
+```
+
+## 4.6 Series de tiempo
+
+```{r cap04-fig9, fig.cap="Figura 4.9. Notas finales registradas por año (1990-2025) y porcentaje de reprobación por año. Fuente: registro anonimizado de notas.", fig.height=4.3}
+anual <- subset(nf, Ano >= 1990 & Ano <= 2025)
+n_ano <- table(anual$Ano)
+r_ano <- tapply(anual$EstadoNota == "Reprobado", anual$Ano, mean)
+op <- par(mfrow = c(2, 1), mar = c(2.5, 4.4, 1, 1), las = 1, cex.axis = 0.8)
+plot(as.numeric(names(n_ano)), as.numeric(n_ano) / 1000, type = "o", pch = 16, cex = 0.6,
+     col = COL["azul"], lwd = 2, xlab = "", ylab = "Notas (miles)", ylim = c(0, 6.5))
+plot(as.numeric(names(r_ano)), 100 * r_ano, type = "o", pch = 16, cex = 0.6,
+     col = COL["rojo"], lwd = 2, xlab = "", ylab = "Reprobación (%)", ylim = c(0, 15))
+par(op)
+```
+
+```{r cap04-fig9-calc, include=FALSE}
+an <- subset(nf, Ano >= 1990 & Ano <= 2025); na_ <- table(an$Ano); ra <- tapply(an$EstadoNota == "Reprobado", an$Ano, mean)
+```
+
+## 4.7 Gráficos tendenciosos
+
+```{r cap04-fig10, fig.cap="Figura 4.10. Dos formas engañosas de presentar la serie de notas por año. Izquierda: solo 2013-2016 y eje vertical truncado; la caída parece un desplome. Derecha: la serie completa en un gráfico muy ancho y bajo; las variaciones parecen insignificantes.", fig.height=2.8, fig.width=7}
+op <- par(mfrow = c(1, 2), mar = c(3, 4.2, 1, 0.5), las = 1, cex.axis = 0.75)
+sel <- names(n_ano) %in% as.character(2013:2016)
+plot(2013:2016, as.numeric(n_ano[sel]), type = "o", pch = 16, col = COL["rojo"], lwd = 2.5,
+     xlab = "", ylab = "Notas", xaxt = "n"); axis(1, at = 2013:2016)
+plot(as.numeric(names(n_ano)), as.numeric(n_ano), type = "l", col = COL["azul"], lwd = 1.5,
+     ylim = c(0, 40000), xlab = "", ylab = "Notas")
+par(op)
+```
+
+## 4.8 Gráficos en R base y una introducción a ggplot2
+
+### ggplot2
+
+```{r cap04-fig11, fig.cap="Figura 4.11. Porcentaje de reprobación de las notas finales en las seis carreras principales, construido con ggplot2.", fig.height=3}
+library(ggplot2)
+seis <- c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO")
+tasas <- aggregate(reprobo ~ carrera,
+                   data = transform(subset(nf, carrera %in% seis), reprobo = EstadoNota == "Reprobado"),
+                   FUN = mean)
+ggplot(tasas, aes(x = reorder(carrera, reprobo), y = 100 * reprobo)) +
+  geom_col(fill = "#1F3864") +
+  coord_flip() +
+  labs(x = NULL, y = "Notas finales reprobadas (%)") +
+  theme_minimal(base_size = 11)
+```
+
+## Desafío de integración en R
+
+**Un tablero honesto.** En este desafío usted preparará un panel de cuatro gráficos sobre el registro para un informe a la decanatura, y una versión deliberadamente tendenciosa para analizar la diferencia.
+
+**Parte A. Panel.** Elija una carrera entre las seis principales y construya, en una sola figura de cuatro paneles (`par(mfrow = c(2, 2))`): (1) un gráfico de barras de los estados de nota; (2) un histograma de las notas finales con la amplitud que considere adecuada, justificada; (3) una ojiva de las notas finales con la mediana marcada; (4) la serie de tiempo del porcentaje de reprobación entre 2005 y 2025.
+
+**Parte B. Versión tendenciosa.** Construya una versión de dos de esos gráficos que transmita una impresión exagerada (eje truncado, período seleccionado o clases desiguales sin densidad) y explique, en una tabla, qué técnica usó, qué impresión produce y por qué es engañosa.
+
+**Parte C. Revisión.** Aplique a sus cuatro gráficos de la parte A la lista de verificación de la sección 4.9 y escriba un párrafo de 100 a 150 palabras con lo que corrigió. Ningún gráfico debe mostrar grupos con menos de cinco casos.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Panel de cuatro gráficos correctos, rotulados y adecuados a cada variable | 35 % |
+| Versión tendenciosa y análisis de sus técnicas | 25 % |
+| Aplicación rigurosa de la lista de verificación | 20 % |
+| Código reproducible y documentado | 20 % |
+

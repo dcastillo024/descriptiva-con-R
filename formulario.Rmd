@@ -1,0 +1,73 @@
+---
+title: "Formulario"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+## Parte II. Medidas descriptivas
+
+| Medida | Fórmula |
+| --- | --- |
+| Media muestral | $\bar{x} = \dfrac{1}{n}\sum x_i$ |
+| Media ponderada | $\bar{x}_w = \dfrac{\sum w_i x_i}{\sum w_i}$ |
+| Posición del cuantil (tipo 7) | $h = (n - 1)p + 1$; se interpola entre $x_{(\lfloor h \rfloor)}$ y $x_{(\lceil h \rceil)}$ |
+| Varianza muestral | $s^2 = \dfrac{\sum (x_i - \bar{x})^2}{n - 1}$ |
+| Varianza poblacional | $\sigma^2 = \dfrac{\sum (x_i - \mu)^2}{N}$ |
+| Coeficiente de variación | $CV = s/\bar{x}$ |
+| Puntaje $z$ | $z = (x - \bar{x})/s$ |
+| Rango intercuartílico | $RIC = Q_3 - Q_1$; atípicos fuera de $[Q_1 - 1{,}5\,RIC;\ Q_3 + 1{,}5\,RIC]$ |
+| Asimetría (momentos) | $g_1 = \dfrac{\frac{1}{n}\sum (x_i - \bar{x})^3}{\left(\frac{1}{n}\sum (x_i - \bar{x})^2\right)^{3/2}}$ |
+| Curtosis en exceso (momentos) | $g_2 = \dfrac{\frac{1}{n}\sum (x_i - \bar{x})^4}{\left(\frac{1}{n}\sum (x_i - \bar{x})^2\right)^{2}} - 3$ |
+| Regla de Sturges | $k \approx 1 + 3{,}322 \log_{10} n$ |
+
+## Parte III. Relaciones entre variables
+
+| Medida | Fórmula |
+| --- | --- |
+| Covarianza | $s_{xy} = \dfrac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$ |
+| Correlación de Pearson | $r = \dfrac{s_{xy}}{s_x s_y}$ |
+| Pendiente | $b = r\,\dfrac{s_y}{s_x} = \dfrac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$ |
+| Intercepto | $a = \bar{y} - b\,\bar{x}$ |
+| Coeficiente de determinación | $R^2 = 1 - \dfrac{SCE}{SCT} = r^2$ (regresión simple) |
+| Error estándar de los residuos | $s_e = \sqrt{SCE/(n - 2)}$ |
+
+## Parte IV. Probabilidad
+
+| Concepto | Fórmula |
+| --- | --- |
+| Principio multiplicativo | $n_1 n_2 \cdots n_k$ |
+| Permutaciones | $n!$; $P(n, k) = n!/(n-k)!$ |
+| Combinaciones | $\binom{n}{k} = \dfrac{n!}{k!(n-k)!}$ |
+| Complemento | $P(A^c) = 1 - P(A)$ |
+| Regla de la adición | $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ |
+| Probabilidad condicional | $P(A \mid B) = P(A \cap B)/P(B)$ |
+| Regla de la multiplicación | $P(A \cap B) = P(B)\,P(A \mid B)$ |
+| Independencia | $P(A \cap B) = P(A)\,P(B)$ |
+| Probabilidad total | $P(A) = \sum P(B_i)\,P(A \mid B_i)$ |
+| Teorema de Bayes | $P(B_j \mid A) = \dfrac{P(B_j)\,P(A \mid B_j)}{\sum P(B_i)\,P(A \mid B_i)}$ |
+| Valor predictivo positivo | $\text{VPP} = \dfrac{\pi\,\text{sens}}{\pi\,\text{sens} + (1 - \pi)(1 - \text{esp})}$, con $\pi$ la prevalencia |
+
+## Parte V. Variables aleatorias y distribuciones
+
+| Concepto | Fórmula |
+| --- | --- |
+| Esperanza | $E[X] = \sum x\,p(x)$; $E[X] = \int x f(x)\,dx$ |
+| Varianza | $\text{Var}(X) = E[X^2] - (E[X])^2$ |
+| Transformación lineal | $E[a + bX] = a + bE[X]$; $\text{Var}(a + bX) = b^2\,\text{Var}(X)$ |
+| Suma de independientes | $\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y)$ |
+| Media de $n$ independientes | $E[\bar{X}] = \mu$; $\sigma_{\bar{X}} = \sigma/\sqrt{n}$ |
+
+| Distribución | $P(X = k)$ o $f(x)$ | Media | Varianza | R |
+| --- | --- | --- | --- | --- |
+| Bernoulli $(p)$ | $p^k(1-p)^{1-k}$ | $p$ | $p(1-p)$ | `dbinom(k, 1, p)` |
+| Binomial $(n, p)$ | $\binom{n}{k}p^k(1-p)^{n-k}$ | $np$ | $np(1-p)$ | `dbinom` |
+| Poisson $(\lambda)$ | $e^{-\lambda}\lambda^k/k!$ | $\lambda$ | $\lambda$ | `dpois` |
+| Hipergeométrica $(N, K, n)$ | $\binom{K}{k}\binom{N-K}{n-k}\big/\binom{N}{n}$ | $nK/N$ | $n\frac{K}{N}\frac{N-K}{N}\frac{N-n}{N-1}$ | `dhyper` |
+| Geométrica $(p)$ | $(1-p)^k p$ | $(1-p)/p$ | $(1-p)/p^2$ | `dgeom` |
+| Uniforme $(a, b)$ | $1/(b - a)$ | $(a+b)/2$ | $(b-a)^2/12$ | `dunif` |
+| Exponencial $(\lambda)$ | $\lambda e^{-\lambda x}$ | $1/\lambda$ | $1/\lambda^2$ | `dexp` |
+| Normal $(\mu, \sigma)$ | $\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}$ | $\mu$ | $\sigma^2$ | `dnorm` |
+
+*Tabla E.1. Distribuciones del libro. La geométrica cuenta los fracasos antes del primer éxito, como en R.*

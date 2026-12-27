@@ -1,0 +1,210 @@
+---
+title: "Capítulo 8. Tablas de contingencia y correlación"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 8** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap08.R`](scripts/cap08.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap08-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+seis <- c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO")
+s6 <- subset(nf, carrera %in% seis)
+s6$estado <- factor(s6$EstadoNota, levels = c("Aprobado", "Reprobado"))
+tab <- table(s6$carrera, s6$estado)
+pr  <- prop.table(tab, 1)
+pR_ing <- pr["ING", "Reprobado"]
+pING_R <- prop.table(tab, 2)["ING", "Reprobado"]
+# estadísticas por curso (cursos con al menos 30 notas y media de al menos 50)
+cs <- do.call(rbind, lapply(split(nf, nf$Curso), function(d)
+  data.frame(Curso = d$Curso[1], n = nrow(d), media = mean(d$Nota), s = sd(d$Nota),
+             rep = 100 * mean(d$EstadoNota == "Reprobado"))))
+cs <- subset(cs, n >= 30 & media >= 50)
+hx <- c(1, 3, 4, 6, 6, 8, 9, 11); hy <- c(62, 78, 70, 80, 90, 84, 86, 90)
+```
+
+## 8.1 Tablas de contingencia
+
+```{r cap08-tabla}
+nf <- notas_finales()
+s6 <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+tab <- table(carrera = s6$carrera, estado = s6$EstadoNota)
+addmargins(tab)
+```
+
+### Tres tipos de proporciones
+
+```{r cap08-prop}
+round(100 * prop.table(tab, margin = 1), 2)     # por fila: % de reprobación de cada carrera
+round(100 * prop.table(tab, margin = 2), 2)     # por columna: de qué carrera son los reprobados
+```
+
+### Independencia y frecuencias esperadas
+
+```{r cap08-esperadas}
+esp <- outer(rowSums(tab), colSums(tab)) / sum(tab)
+round(esp)
+round((tab - esp) / sqrt(esp), 1)                # residuos estandarizados
+```
+
+```{r cap08-esp-calc, include=FALSE}
+esp <- outer(rowSums(tab), colSums(tab)) / sum(tab); res <- (tab - esp) / sqrt(esp)
+```
+
+## 8.2 Gráficos para dos variables cualitativas
+
+```{r cap08-fig1, fig.cap="Figura 8.1. Estado de las notas finales en las seis carreras principales. Izquierda: porcentaje de reprobación por carrera, con la tasa global como línea punteada. Derecha: de qué carrera son las notas reprobadas. Las dos figuras responden preguntas distintas.", fig.height=3.3, fig.width=7}
+pf <- 100 * prop.table(tab, 1)[, "Reprobado"]
+pc_ <- 100 * prop.table(tab, 2)[, "Reprobado"]
+op <- par(mfrow = c(1, 2), mar = c(4, 4.2, 2, 0.5), las = 1, cex.axis = 0.75)
+barplot(sort(pf), col = COL["azul"], border = NA, ylab = "% de notas reprobadas",
+        main = "Reprobación dentro de cada carrera", cex.main = 0.85)
+abline(h = 100 * mean(s6$EstadoNota == "Reprobado"), lty = 3)
+barplot(sort(pc_), col = COL["oro"], border = NA, ylab = "% de las reprobaciones",
+        main = "Carrera de los reprobados", cex.main = 0.85)
+par(op)
+```
+
+## 8.3 La paradoja de Simpson
+
+### El ejemplo clásico
+
+```{r cap08-ucb}
+ucb <- margin.table(UCBAdmissions, c(2, 1))            # género x admisión, todos los departamentos
+round(100 * prop.table(ucb, 1), 1)
+dep <- apply(UCBAdmissions, c(2, 3), function(x) 100 * x["Admitted"] / sum(x))
+round(dep, 1)                                          # % de admitidos por género en cada departamento
+```
+
+```{r cap08-ucb-calc, include=FALSE}
+ucb <- margin.table(UCBAdmissions, c(2, 1)); pu <- 100 * prop.table(ucb, 1)
+dep <- apply(UCBAdmissions, c(2, 3), function(x) 100 * x["Admitted"] / sum(x))
+napl <- apply(UCBAdmissions, c(2, 3), sum)
+```
+
+### Un caso en el registro
+
+```{r cap08-simpson-reg}
+s6$periodo2010 <- ifelse(s6$Ano < 2010, "antes de 2010", "2010 o después")
+tasa <- function(d) round(100 * mean(d$EstadoNota == "Reprobado"), 2)
+sapply(split(s6, s6$periodo2010), tasa)                                  # global
+round(100 * tapply(s6$EstadoNota == "Reprobado", list(s6$carrera, s6$periodo2010), mean), 2)
+round(100 * prop.table(table(s6$periodo2010, s6$carrera), 1), 1)          # composición
+```
+
+```{r cap08-simpson-calc, include=FALSE}
+s6$periodo2010 <- ifelse(s6$Ano < 2010, "antes", "despues")
+g <- tapply(s6$EstadoNota == "Reprobado", s6$periodo2010, mean)
+cc <- tapply(s6$EstadoNota == "Reprobado", list(s6$carrera, s6$periodo2010), mean)
+comp <- prop.table(table(s6$periodo2010, s6$carrera), 1)
+baja <- rownames(cc)[cc[, "despues"] < cc[, "antes"]]
+```
+
+## 8.4 El diagrama de dispersión
+
+```{r cap08-fig2, fig.cap="Figura 8.2. Cada punto es un curso con al menos 30 notas finales. Izquierda: la media y el porcentaje de reprobación tienen una relación negativa muy fuerte y curva. Derecha: la media y la desviación estándar tienen una relación negativa moderada y aproximadamente lineal.", fig.height=3.4, fig.width=7}
+cs <- do.call(rbind, lapply(split(nf, nf$Curso), function(d)
+  data.frame(Curso = d$Curso[1], n = nrow(d), media = mean(d$Nota), s = sd(d$Nota),
+             rep = 100 * mean(d$EstadoNota == "Reprobado"))))
+cs <- subset(cs, n >= 30 & media >= 50)
+op <- par(mfrow = c(1, 2), mar = c(4, 4.2, 0.5, 0.5), las = 1, cex.axis = 0.8)
+plot(cs$media, cs$rep, pch = 16, cex = 0.6, col = adjustcolor(COL["azul"], 0.6),
+     xlab = "Nota media del curso", ylab = "% de reprobación")
+plot(cs$media, cs$s, pch = 16, cex = 0.6, col = adjustcolor(COL["azul"], 0.6),
+     xlab = "Nota media del curso", ylab = "Desviación estándar")
+par(op)
+```
+
+```{r cap08-ej2-calc, include=FALSE}
+dx <- hx - mean(hx); dy <- hy - mean(hy)
+```
+
+## 8.6 El coeficiente de correlación de Pearson
+
+### Propiedades
+
+```{r cap08-cor}
+horas <- c(1, 3, 4, 6, 6, 8, 9, 11)
+nota  <- c(62, 78, 70, 80, 90, 84, 86, 90)
+cov(horas, nota)
+cor(horas, nota)
+cor(horas * 60, nota)              # en minutos: r no cambia
+```
+
+## 8.7 La correlación de Spearman
+
+```{r cap08-spearman}
+rank(horas); rank(nota)
+cor(horas, nota, method = "spearman")
+x <- 1:10; y <- exp(x)                               # relación monótona pero muy curva
+c(pearson = cor(x, y), spearman = cor(x, y, method = "spearman"))
+```
+
+```{r cap08-sp-calc, include=FALSE}
+rp <- cor(cs$media, cs$rep); rs <- cor(cs$media, cs$s)
+rp_s <- cor(cs$media, cs$rep, method = "spearman"); rs_s <- cor(cs$media, cs$s, method = "spearman")
+```
+
+### Matrices de correlación
+
+```{r cap08-matriz}
+round(cor(mtcars[, c("mpg", "wt", "hp", "qsec")]), 2)
+```
+
+## 8.8 Las trampas de la correlación
+
+### 1. Mirar el número sin mirar el gráfico
+
+```{r cap08-fig3, fig.cap="Figura 8.3. El cuarteto de Anscombe: cuatro conjuntos de datos con la misma correlación (r = 0,82) y la misma recta de mínimos cuadrados. Solo el primero corresponde a lo que el número sugiere.", fig.height=4.6}
+op <- par(mfrow = c(2, 2), mar = c(3.5, 3.5, 1.5, 0.5), las = 1, cex.axis = 0.75, mgp = c(2.2, 0.7, 0))
+for (k in 1:4) {
+  x <- anscombe[[paste0("x", k)]]; y <- anscombe[[paste0("y", k)]]
+  plot(x, y, pch = 16, col = COL["azul"], xlim = c(3, 20), ylim = c(3, 13),
+       main = paste0("Conjunto ", k, ": r = ", round(cor(x, y), 2)), cex.main = 0.85)
+  abline(lm(y ~ x), col = COL["rojo"])
+}
+par(op)
+```
+
+### 5. La falacia ecológica
+
+```{r cap08-ecologica}
+a <- subset(nf, Ano >= 1990 & Ano <= 2025)
+cor(a$Ano, a$Nota)                                 # con las notas individuales
+m_ano <- tapply(a$Nota, a$Ano, mean)
+cor(as.numeric(names(m_ano)), m_ano)               # con el promedio de cada año
+```
+
+```{r cap08-eco-calc, include=FALSE}
+a <- subset(nf, Ano >= 1990 & Ano <= 2025); ri <- cor(a$Ano, a$Nota)
+m_ano <- tapply(a$Nota, a$Ano, mean); ra <- cor(as.numeric(names(m_ano)), m_ano)
+```
+
+## Desafío de integración en R
+
+**¿Qué se asocia con la reprobación?** Este desafío reproduce, en pequeño, las primeras partes del laboratorio integrador 2.
+
+**Parte A. Contingencia.** Con las notas finales de las seis carreras principales, construya la tabla carrera por estado con marginales, los porcentajes por fila y por columna, las frecuencias esperadas y los residuos estandarizados. Identifique las dos celdas más alejadas de la independencia y redacte una frase correcta y una incorrecta (condicional invertido) sobre ellas.
+
+**Parte B. Composición.** Elija una variable que divida los datos en dos períodos o dos grupos (por ejemplo, antes y después de un año, o el nivel académico) y compare la tasa de reprobación global con la de cada carrera. ¿Se invierte la relación en alguna carrera? Explique con la composición de los grupos.
+
+**Parte C. Correlación por curso.** Con las estadísticas por curso, estudie la relación entre la media y la desviación estándar: diagrama de dispersión, Pearson y Spearman, con y sin los cinco cursos más influyentes (los más alejados en $x$). Escriba un párrafo de 150 a 200 palabras que describa la relación sin lenguaje causal y enumere al menos dos explicaciones alternativas.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Tabla de contingencia completa y bien interpretada (sin condicional invertido) | 30 % |
+| Análisis de composición correcto | 20 % |
+| Análisis de correlación con gráfico, dos coeficientes y sensibilidad | 25 % |
+| Redacción sin lenguaje causal, con explicaciones alternativas | 25 % |
+

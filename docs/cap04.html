@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Capítulo 4. Representación gráfica de los datos</title>
+
+<script src="site_libs/header-attrs-2.25/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.1/jquery-3.6.1.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/font-awesome-6.4.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+<style type="text/css">
+  code {
+    white-space: pre;
+  }
+  .sourceCode {
+    overflow: visible;
+  }
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #204a87; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #8f5902; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #204a87; font-weight: bold; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<link rel="stylesheet" href="estilos.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Estadística descriptiva y probabilidad con R</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Inicio</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Datos
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap01.html">1. La estadística y los datos</a>
+    </li>
+    <li>
+      <a href="cap02.html">2. R, RStudio y R Commander</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Descripción
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap03.html">3. Distribuciones de frecuencias</a>
+    </li>
+    <li>
+      <a href="cap04.html">4. Representación gráfica</a>
+    </li>
+    <li>
+      <a href="cap05.html">5. Tendencia central y posición</a>
+    </li>
+    <li>
+      <a href="cap06.html">6. Medidas de dispersión</a>
+    </li>
+    <li>
+      <a href="cap07.html">7. Forma, cajas y atípicos</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Relaciones
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap08.html">8. Contingencia y correlación</a>
+    </li>
+    <li>
+      <a href="cap09.html">9. Regresión lineal simple</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Probabilidad
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap10.html">10. Fundamentos de probabilidad</a>
+    </li>
+    <li>
+      <a href="cap11.html">11. Probabilidad condicional y Bayes</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Distribuciones
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap12.html">12. Variables aleatorias y esperanza</a>
+    </li>
+    <li>
+      <a href="cap13.html">13. Distribuciones discretas</a>
+    </li>
+    <li>
+      <a href="cap14.html">14. Continuas y la normal</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Integración
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cap15.html">15. Del dato a la decisión</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Recursos
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="datos.html">Datos y privacidad</a>
+    </li>
+    <li>
+      <a href="funciones.html">Funciones auxiliares</a>
+    </li>
+    <li>
+      <a href="instalar.html">Instalar R y usar el repositorio</a>
+    </li>
+    <li>
+      <a href="tablas.html">Tablas estadísticas</a>
+    </li>
+    <li>
+      <a href="formulario.html">Formulario</a>
+    </li>
+    <li>
+      <a href="glosario.html">Glosario</a>
+    </li>
+    <li>
+      <a href="guia-proyecto.html">Guía del proyecto ABP</a>
+    </li>
+    <li>
+      <a href="casos-eticos.html">Casos éticos</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="acerca.html">Acerca</a>
+</li>
+<li>
+  <a href="https://github.com/dcastillo024/descriptiva-con-R">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Capítulo 4. Representación gráfica de los
+datos</h1>
+
+</div>
+
+
+<div class="aviso">
+<p>Esta página reúne el código R del <strong>capítulo 4</strong> del
+libro, en el mismo orden del texto y con sus salidas reales. La
+explicación de cada ejemplo está en el libro. Para trabajar en su
+computadora, descargue el script <a
+href="scripts/cap04.R"><code>cap04.R</code></a> y lea antes la página <a
+href="datos.html">Datos</a>.</p>
+</div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">cargar_registro</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>nf  <span class="ot">&lt;-</span> <span class="fu">notas_finales</span>(reg)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>seis <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;ADMN&quot;</span>, <span class="st">&quot;EDUC&quot;</span>, <span class="st">&quot;ENFE&quot;</span>, <span class="st">&quot;ING&quot;</span>, <span class="st">&quot;PSIC&quot;</span>, <span class="st">&quot;TEO&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>nf6 <span class="ot">&lt;-</span> <span class="fu">subset</span>(nf, carrera <span class="sc">%in%</span> seis)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>apr <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">tapply</span>(nf6<span class="sc">$</span>EstadoNota <span class="sc">==</span> <span class="st">&quot;Aprobado&quot;</span>, nf6<span class="sc">$</span>carrera, mean))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>rep <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> apr</span></code></pre></div>
+<div id="introducción" class="section level2">
+<h2>Introducción</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>nf6 <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">notas_finales</span>(), carrera <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;ADMN&quot;</span>, <span class="st">&quot;EDUC&quot;</span>, <span class="st">&quot;ENFE&quot;</span>, <span class="st">&quot;ING&quot;</span>, <span class="st">&quot;PSIC&quot;</span>, <span class="st">&quot;TEO&quot;</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>apr <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">tapply</span>(nf6<span class="sc">$</span>EstadoNota <span class="sc">==</span> <span class="st">&quot;Aprobado&quot;</span>, nf6<span class="sc">$</span>carrera, mean))   <span class="co"># tasa de aprobación</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fl">4.2</span>, <span class="fl">2.2</span>, <span class="fl">0.5</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.8</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>col_b <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">names</span>(apr) <span class="sc">==</span> <span class="st">&quot;ING&quot;</span>, COL[<span class="st">&quot;rojo&quot;</span>], COL[<span class="st">&quot;azul&quot;</span>])</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> apr, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">86</span>, <span class="dv">96</span>), <span class="at">xpd =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> col_b, <span class="at">border =</span> <span class="cn">NA</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">&quot;Aprobación (%)&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Eje desde 86 %&quot;</span>, <span class="at">cex.main =</span> <span class="fl">0.95</span>); <span class="fu">box</span>(<span class="at">bty =</span> <span class="st">&quot;l&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">barplot</span>(<span class="dv">100</span> <span class="sc">*</span> apr, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>), <span class="at">col =</span> col_b, <span class="at">border =</span> <span class="cn">NA</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">&quot;Aprobación (%)&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Eje desde 0 %&quot;</span>, <span class="at">cex.main =</span> <span class="fl">0.95</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig1-1.png" alt="Figura 4.1. La misma información, dos impresiones. Ambos gráficos muestran la tasa de aprobación de las notas finales por carrera. En el de la izquierda el eje vertical empieza en 86 %; en el de la derecha, en 0 %." width="100%" />
+<p class="caption">
+Figura 4.1. La misma información, dos impresiones. Ambos gráficos
+muestran la tasa de aprobación de las notas finales por carrera. En el
+de la izquierda el eje vertical empieza en 86 %; en el de la derecha, en
+0 %.
+</p>
+</div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="gráficos-para-variables-cualitativas" class="section level2">
+<h2>4.2 Gráficos para variables cualitativas</h2>
+<div id="gráfico-de-barras" class="section level3">
+<h3>Gráfico de barras</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">cargar_registro</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>nf  <span class="ot">&lt;-</span> <span class="fu">notas_finales</span>(reg)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>f_c <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">table</span>(nf<span class="sc">$</span>carrera))</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>f_c <span class="ot">&lt;-</span> f_c[f_c <span class="sc">&gt;=</span> <span class="dv">100</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="fl">4.2</span>, <span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.85</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">barplot</span>(f_c <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">horiz =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">border =</span> <span class="cn">NA</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">&quot;Notas finales (miles)&quot;</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig2-1.png" alt="Figura 4.2. Notas finales del registro por carrera (carreras con al menos 100 notas). Las barras horizontales ordenadas de menor a mayor facilitan la lectura y la comparación." width="100%" />
+<p class="caption">
+Figura 4.2. Notas finales del registro por carrera (carreras con al
+menos 100 notas). Las barras horizontales ordenadas de menor a mayor
+facilitan la lectura y la comparación.
+</p>
+</div>
+</div>
+<div id="gráfico-de-sectores" class="section level3">
+<h3>Gráfico de sectores</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>cuota <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">Navegador_A =</span> <span class="dv">27</span>, <span class="at">Navegador_B =</span> <span class="dv">25</span>, <span class="at">Navegador_C =</span> <span class="fl">24.5</span>, <span class="at">Navegador_D =</span> <span class="fl">23.5</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">cex =</span> <span class="fl">0.8</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">pie</span>(cuota, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;D&quot;</span>), <span class="at">col =</span> <span class="fu">c</span>(COL[<span class="st">&quot;azul&quot;</span>], COL[<span class="st">&quot;oro&quot;</span>], COL[<span class="st">&quot;verde&quot;</span>], COL[<span class="st">&quot;gris&quot;</span>]),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>    <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fl">3.5</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">las =</span> <span class="dv">1</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">barplot</span>(cuota, <span class="at">names.arg =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;D&quot;</span>), <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig3-1.png" alt="Figura 4.3. Participación de mercado de cuatro navegadores en una empresa (datos ilustrativos). En el gráfico de sectores es difícil decir cuál es mayor; en el de barras, la respuesta es inmediata." width="100%" />
+<p class="caption">
+Figura 4.3. Participación de mercado de cuatro navegadores en una
+empresa (datos ilustrativos). En el gráfico de sectores es difícil decir
+cuál es mayor; en el de barras, la respuesta es inmediata.
+</p>
+</div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="diagrama-de-pareto" class="section level3">
+<h3>Diagrama de Pareto</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>tk <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">Red =</span> <span class="dv">48</span>, <span class="at">Acceso =</span> <span class="dv">31</span>, <span class="at">Correo =</span> <span class="dv">22</span>, <span class="at">Impresoras =</span> <span class="dv">9</span>, <span class="at">Hardware =</span> <span class="dv">6</span>, <span class="at">Otros =</span> <span class="dv">4</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fl">4.2</span>, <span class="dv">1</span>, <span class="fl">4.2</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.85</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">barplot</span>(tk, <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">sum</span>(tk)), <span class="at">ylab =</span> <span class="st">&quot;Tickets&quot;</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="fu">lines</span>(x, <span class="fu">cumsum</span>(tk), <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> COL[<span class="st">&quot;rojo&quot;</span>], <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">4</span>, <span class="at">at =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fu">sum</span>(tk), <span class="at">length.out =</span> <span class="dv">5</span>), <span class="at">labels =</span> <span class="fu">paste0</span>(<span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">25</span>), <span class="st">&quot; %&quot;</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">sum</span>(tk), <span class="at">lty =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">&quot;grey50&quot;</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig4-1.png" alt="Figura 4.4. Diagrama de Pareto de los tickets de soporte de un mes. Las barras muestran la frecuencia de cada categoría y la línea, el porcentaje acumulado (eje derecho)." width="100%" />
+<p class="caption">
+Figura 4.4. Diagrama de Pareto de los tickets de soporte de un mes. Las
+barras muestran la frecuencia de cada categoría y la línea, el
+porcentaje acumulado (eje derecho).
+</p>
+</div>
+</div>
+</div>
+<div id="histograma-polígono-de-frecuencias-y-ojiva"
+class="section level2">
+<h2>4.3 Histograma, polígono de frecuencias y ojiva</h2>
+<div id="ojiva" class="section level3">
+<h3>Ojiva</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>lat <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">rlnorm</span>(<span class="dv">40</span>, <span class="fu">log</span>(<span class="dv">180</span>), <span class="fl">0.35</span>))</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>br  <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">60</span>, <span class="dv">360</span>, <span class="at">by =</span> <span class="dv">50</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.8</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">hist</span>(lat, <span class="at">breaks =</span> br, <span class="at">right =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> <span class="st">&quot;grey85&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>          <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo de respuesta (ms)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Frecuencia&quot;</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="fu">c</span>(br[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">25</span>, h<span class="sc">$</span>mids, br[<span class="fu">length</span>(br)] <span class="sc">+</span> <span class="dv">25</span>)          <span class="co"># marcas con clases vacías en los extremos</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="fu">lines</span>(mc, <span class="fu">c</span>(<span class="dv">0</span>, h<span class="sc">$</span>counts, <span class="dv">0</span>), <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> COL[<span class="st">&quot;rojo&quot;</span>], <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fu">plot</span>(br, <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">cumsum</span>(h<span class="sc">$</span>counts)) <span class="sc">/</span> <span class="dv">40</span>, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo de respuesta (ms)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Frecuencia relativa acumulada&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fl">0.5</span>, <span class="at">lty =</span> <span class="dv">3</span>);</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig5-1.png" alt="Figura 4.5. Los 40 tiempos de respuesta del ejemplo 3.2. Izquierda: histograma con el polígono de frecuencias superpuesto. Derecha: ojiva (frecuencia relativa acumulada); la línea punteada lee que el 50 % de las solicitudes tardó menos de unos 180 ms." width="100%" />
+<p class="caption">
+Figura 4.5. Los 40 tiempos de respuesta del ejemplo 3.2. Izquierda:
+histograma con el polígono de frecuencias superpuesto. Derecha: ojiva
+(frecuencia relativa acumulada); la línea punteada lee que el 50 % de
+las solicitudes tardó menos de unos 180 ms.
+</p>
+</div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="el-número-de-clases-cambia-lo-que-se-ve"
+class="section level3">
+<h3>El número de clases cambia lo que se ve</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>nota_ing <span class="ot">&lt;-</span> nf<span class="sc">$</span>Nota[nf<span class="sc">$</span>carrera <span class="sc">==</span> <span class="st">&quot;ING&quot;</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fl">3.6</span>, <span class="dv">2</span>, <span class="fl">0.5</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.75</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="cf">for</span> (a <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">5</span>, <span class="dv">1</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="fu">hist</span>(nota_ing, <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">100</span>, a), <span class="at">right =</span> <span class="cn">FALSE</span>, <span class="at">include.lowest =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>       <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">&quot;Clases de&quot;</span>, a), <span class="at">cex.main =</span> <span class="fl">0.9</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>       <span class="at">xlab =</span> <span class="st">&quot;Nota&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;&quot;</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig6-1.png" alt="Figura 4.6. Notas finales de Ingeniería con clases de 10, 5 y 1 punto. Con clases de 10 la distribución parece suave; con clases de 1 aparece el pico en 70, la nota mínima de aprobación, y la acumulación en 100." width="100%" />
+<p class="caption">
+Figura 4.6. Notas finales de Ingeniería con clases de 10, 5 y 1 punto.
+Con clases de 10 la distribución parece suave; con clases de 1 aparece
+el pico en 70, la nota mínima de aprobación, y la acumulación en 100.
+</p>
+</div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+</div>
+<div id="histogramas-con-clases-de-distinta-amplitud"
+class="section level2">
+<h2>4.4 Histogramas con clases de distinta amplitud</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>cortes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">60</span>, <span class="dv">70</span>, <span class="dv">80</span>, <span class="dv">90</span>, <span class="dv">100</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>fi <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">cut</span>(nota_ing, cortes, <span class="at">right =</span> <span class="cn">FALSE</span>, <span class="at">include.lowest =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fl">4.4</span>, <span class="dv">2</span>, <span class="fl">0.5</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.8</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">plot</span>(<span class="cn">NA</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(fi)), <span class="at">xlab =</span> <span class="st">&quot;Nota&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Frecuencia&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Incorrecto&quot;</span>, <span class="at">cex.main =</span> <span class="fl">0.9</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">rect</span>(cortes[<span class="sc">-</span><span class="dv">6</span>], <span class="dv">0</span>, cortes[<span class="sc">-</span><span class="dv">1</span>], fi, <span class="at">col =</span> COL[<span class="st">&quot;rojo&quot;</span>], <span class="at">border =</span> <span class="st">&quot;white&quot;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="fu">hist</span>(nota_ing, <span class="at">breaks =</span> cortes, <span class="at">right =</span> <span class="cn">FALSE</span>, <span class="at">include.lowest =</span> <span class="cn">TRUE</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>     <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">border =</span> <span class="st">&quot;white&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Correcto&quot;</span>, <span class="at">cex.main =</span> <span class="fl">0.9</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Nota&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Densidad&quot;</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig7-1.png" alt="Figura 4.7. Notas finales de Ingeniería con clases de distinta amplitud: [0, 60), [60, 70), [70, 80), [80, 90) y [90, 100]. Izquierda: altura igual a la frecuencia (incorrecto); la primera clase parece enorme. Derecha: altura igual a la densidad (correcto); el área de cada rectángulo es proporcional a su frecuencia." width="100%" />
+<p class="caption">
+Figura 4.7. Notas finales de Ingeniería con clases de distinta amplitud:
+[0, 60), [60, 70), [70, 80), [80, 90) y [90, 100]. Izquierda: altura
+igual a la frecuencia (incorrecto); la primera clase parece enorme.
+Derecha: altura igual a la densidad (correcto); el área de cada
+rectángulo es proporcional a su frecuencia.
+</p>
+</div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="tallo-y-hojas-y-gráfico-de-puntos" class="section level2">
+<h2>4.5 Tallo y hojas y gráfico de puntos</h2>
+<div id="diagrama-de-tallo-y-hojas" class="section level3">
+<h3>Diagrama de tallo y hojas</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">stem</span>(lat)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;   The decimal point is 2 digit(s) to the right of the |</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;   0 | 78</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;   1 | 123344444</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;   1 | 5566777788899999</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt;   2 | 0222233</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt;   2 | 79</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;   3 | 033</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt;   3 | 5</span></span></code></pre></div>
+</div>
+<div id="gráfico-de-puntos" class="section level3">
+<h3>Gráfico de puntos</h3>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>fallos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span>, <span class="fl">0.5</span>, <span class="dv">1</span>), <span class="at">cex.axis =</span> <span class="fl">0.85</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">stripchart</span>(fallos, <span class="at">method =</span> <span class="st">&quot;stack&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">offset =</span> <span class="fl">0.6</span>, <span class="at">at =</span> <span class="fl">0.1</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>           <span class="at">xlab =</span> <span class="st">&quot;Pruebas fallidas en la noche&quot;</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">5</span>))</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig8-1.png" alt="Figura 4.8. Gráfico de puntos de las pruebas fallidas en 30 compilaciones nocturnas (ejemplo 3.1). Cada punto es una noche." width="100%" />
+<p class="caption">
+Figura 4.8. Gráfico de puntos de las pruebas fallidas en 30
+compilaciones nocturnas (ejemplo 3.1). Cada punto es una noche.
+</p>
+</div>
+</div>
+</div>
+<div id="series-de-tiempo" class="section level2">
+<h2>4.6 Series de tiempo</h2>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>anual <span class="ot">&lt;-</span> <span class="fu">subset</span>(nf, Ano <span class="sc">&gt;=</span> <span class="dv">1990</span> <span class="sc">&amp;</span> Ano <span class="sc">&lt;=</span> <span class="dv">2025</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>n_ano <span class="ot">&lt;-</span> <span class="fu">table</span>(anual<span class="sc">$</span>Ano)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>r_ano <span class="ot">&lt;-</span> <span class="fu">tapply</span>(anual<span class="sc">$</span>EstadoNota <span class="sc">==</span> <span class="st">&quot;Reprobado&quot;</span>, anual<span class="sc">$</span>Ano, mean)</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="fl">2.5</span>, <span class="fl">4.4</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.8</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">as.numeric</span>(<span class="fu">names</span>(n_ano)), <span class="fu">as.numeric</span>(n_ano) <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">&quot;o&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex =</span> <span class="fl">0.6</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>     <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Notas (miles)&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">6.5</span>))</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">as.numeric</span>(<span class="fu">names</span>(r_ano)), <span class="dv">100</span> <span class="sc">*</span> r_ano, <span class="at">type =</span> <span class="st">&quot;o&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex =</span> <span class="fl">0.6</span>,</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>     <span class="at">col =</span> COL[<span class="st">&quot;rojo&quot;</span>], <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Reprobación (%)&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">15</span>))</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig9-1.png" alt="Figura 4.9. Notas finales registradas por año (1990-2025) y porcentaje de reprobación por año. Fuente: registro anonimizado de notas." width="100%" />
+<p class="caption">
+Figura 4.9. Notas finales registradas por año (1990-2025) y porcentaje
+de reprobación por año. Fuente: registro anonimizado de notas.
+</p>
+</div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="gráficos-tendenciosos" class="section level2">
+<h2>4.7 Gráficos tendenciosos</h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="fl">4.2</span>, <span class="dv">1</span>, <span class="fl">0.5</span>), <span class="at">las =</span> <span class="dv">1</span>, <span class="at">cex.axis =</span> <span class="fl">0.75</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>sel <span class="ot">&lt;-</span> <span class="fu">names</span>(n_ano) <span class="sc">%in%</span> <span class="fu">as.character</span>(<span class="dv">2013</span><span class="sc">:</span><span class="dv">2016</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">2013</span><span class="sc">:</span><span class="dv">2016</span>, <span class="fu">as.numeric</span>(n_ano[sel]), <span class="at">type =</span> <span class="st">&quot;o&quot;</span>, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> COL[<span class="st">&quot;rojo&quot;</span>], <span class="at">lwd =</span> <span class="fl">2.5</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Notas&quot;</span>, <span class="at">xaxt =</span> <span class="st">&quot;n&quot;</span>); <span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">at =</span> <span class="dv">2013</span><span class="sc">:</span><span class="dv">2016</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">as.numeric</span>(<span class="fu">names</span>(n_ano)), <span class="fu">as.numeric</span>(n_ano), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">col =</span> COL[<span class="st">&quot;azul&quot;</span>], <span class="at">lwd =</span> <span class="fl">1.5</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>     <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">40000</span>), <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Notas&quot;</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig10-1.png" alt="Figura 4.10. Dos formas engañosas de presentar la serie de notas por año. Izquierda: solo 2013-2016 y eje vertical truncado; la caída parece un desplome. Derecha: la serie completa en un gráfico muy ancho y bajo; las variaciones parecen insignificantes." width="100%" />
+<p class="caption">
+Figura 4.10. Dos formas engañosas de presentar la serie de notas por
+año. Izquierda: solo 2013-2016 y eje vertical truncado; la caída parece
+un desplome. Derecha: la serie completa en un gráfico muy ancho y bajo;
+las variaciones parecen insignificantes.
+</p>
+</div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="gráficos-en-r-base-y-una-introducción-a-ggplot2"
+class="section level2">
+<h2>4.8 Gráficos en R base y una introducción a ggplot2</h2>
+<div id="ggplot2" class="section level3">
+<h3>ggplot2</h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>seis <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;ADMN&quot;</span>, <span class="st">&quot;EDUC&quot;</span>, <span class="st">&quot;ENFE&quot;</span>, <span class="st">&quot;ING&quot;</span>, <span class="st">&quot;PSIC&quot;</span>, <span class="st">&quot;TEO&quot;</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>tasas <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(reprobo <span class="sc">~</span> carrera,</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>                   <span class="at">data =</span> <span class="fu">transform</span>(<span class="fu">subset</span>(nf, carrera <span class="sc">%in%</span> seis), <span class="at">reprobo =</span> EstadoNota <span class="sc">==</span> <span class="st">&quot;Reprobado&quot;</span>),</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>                   <span class="at">FUN =</span> mean)</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="fu">ggplot</span>(tasas, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(carrera, reprobo), <span class="at">y =</span> <span class="dv">100</span> <span class="sc">*</span> reprobo)) <span class="sc">+</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">&quot;#1F3864&quot;</span>) <span class="sc">+</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Notas finales reprobadas (%)&quot;</span>) <span class="sc">+</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div>
+<div class="figure">
+<img src="cap04_files/figure-html/cap04-fig11-1.png" alt="Figura 4.11. Porcentaje de reprobación de las notas finales en las seis carreras principales, construido con ggplot2." width="100%" />
+<p class="caption">
+Figura 4.11. Porcentaje de reprobación de las notas finales en las seis
+carreras principales, construido con ggplot2.
+</p>
+</div>
+</div>
+</div>
+<div id="desafío-de-integración-en-r" class="section level2">
+<h2>Desafío de integración en R</h2>
+<p><strong>Un tablero honesto.</strong> En este desafío usted preparará
+un panel de cuatro gráficos sobre el registro para un informe a la
+decanatura, y una versión deliberadamente tendenciosa para analizar la
+diferencia.</p>
+<p><strong>Parte A. Panel.</strong> Elija una carrera entre las seis
+principales y construya, en una sola figura de cuatro paneles
+(<code>par(mfrow = c(2, 2))</code>): (1) un gráfico de barras de los
+estados de nota; (2) un histograma de las notas finales con la amplitud
+que considere adecuada, justificada; (3) una ojiva de las notas finales
+con la mediana marcada; (4) la serie de tiempo del porcentaje de
+reprobación entre 2005 y 2025.</p>
+<p><strong>Parte B. Versión tendenciosa.</strong> Construya una versión
+de dos de esos gráficos que transmita una impresión exagerada (eje
+truncado, período seleccionado o clases desiguales sin densidad) y
+explique, en una tabla, qué técnica usó, qué impresión produce y por qué
+es engañosa.</p>
+<p><strong>Parte C. Revisión.</strong> Aplique a sus cuatro gráficos de
+la parte A la lista de verificación de la sección 4.9 y escriba un
+párrafo de 100 a 150 palabras con lo que corrigió. Ningún gráfico debe
+mostrar grupos con menos de cinco casos.</p>
+<p><strong>Entregable.</strong> Un archivo R Markdown que se ejecute sin
+errores, con el informe en HTML o Word.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th>Peso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Panel de cuatro gráficos correctos, rotulados y adecuados a cada
+variable</td>
+<td>35 %</td>
+</tr>
+<tr class="even">
+<td>Versión tendenciosa y análisis de sus técnicas</td>
+<td>25 %</td>
+</tr>
+<tr class="odd">
+<td>Aplicación rigurosa de la lista de verificación</td>
+<td>20 %</td>
+</tr>
+<tr class="even">
+<td>Código reproducible y documentado</td>
+<td>20 %</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<footer class="pie">Estadística descriptiva y probabilidad con R · IS-231 Estadística Descriptiva · Edición 2027. El código de este sitio se puede usar libremente con fines educativos.</footer>
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

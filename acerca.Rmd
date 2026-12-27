@@ -1,0 +1,26 @@
+---
+title: "Acerca de este sitio"
+---
+
+Este sitio acompaña el libro *Estadística descriptiva y probabilidad con R: bajo el sol y entre los datos*, escrito para el curso IS-231 Estadística Descriptiva de la carrera de Ingeniería en Sistemas (edición 2027), de Dodanim Castillo A. Es el libro hermano de [*Inferencia estadística con R*](https://dcastillo024.github.io/inferencia-con-R/), del curso IS-241.
+
+## Qué hay aquí y qué no
+
+| En el sitio | Fuera del sitio |
+| --- | --- |
+| El código R de los 15 capítulos, con sus salidas y figuras | La explicación teórica, los ejemplos resueltos, los ejercicios y la integración de fe (en el libro) |
+| Los scripts descargables de cada capítulo | El registro de notas anonimizado (en Moodle, solo para estudiantes del curso) |
+| Los enunciados de los desafíos de integración | El solucionario de los desafíos (solo para el docente) |
+| Tablas, formulario, glosario, guía del proyecto y casos éticos | La guía devocional *Bajo el Sol y entre los Datos* (en Moodle) |
+
+## Cómo se construye
+
+El sitio se genera con R Markdown a partir de los mismos archivos que producen el libro, de modo que el código y las salidas son idénticos. El repositorio contiene el código fuente; las páginas publicadas están en la carpeta `docs/`. Las instrucciones para regenerarlo están en el archivo `README.md` del repositorio.
+
+## Principios
+
+- **Reproducibilidad.** Todo resultado se obtiene ejecutando el código; las simulaciones fijan la semilla.
+- **R base.** Casi todos los análisis usan los paquetes que vienen con R, para que funcionen en cualquier instalación.
+- **Privacidad.** Los datos reales no se publican, y ninguna tabla ni figura muestra grupos con menos de cinco casos.
+
+Las [referencias](referencias.html) del libro están en una página aparte.

@@ -1,0 +1,36 @@
+---
+title: "Los tres casos éticos y los códigos de la ACM y del IEEE"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+## H.1 Los casos
+
+| Caso | Capítulo | Dilema | Lección técnica |
+| --- | --- | --- | --- |
+| 1. Sesgo algorítmico | 9 | Un modelo de alerta temprana que predice reprobación puede reproducir desigualdades históricas mediante variables sustitutas | Evaluar los modelos por sus errores en cada grupo (alertas, falsos positivos, valor predictivo), no solo por su exactitud global |
+| 2. Privacidad y reidentificación | 11 | Publicar datos «anónimos» con cuasi-identificadores puede exponer a personas concretas | Medir el riesgo con clases de equivalencia; aplicar n ≥ 5, diversidad, supresión secundaria y generalización |
+| 3. *P-hacking* y acreditación | 13 | Elegir entre análisis defendibles según el resultado que producen, para cruzar un umbral | Registro previo, criterios uniformes, transparencia y análisis de sensibilidad |
+
+*Tabla H.1. Los casos éticos del libro.*
+
+## H.2 El Código de Ética de la ACM
+
+El Código de Ética y Conducta Profesional de la Association for Computing Machinery (2018) organiza sus principios generales en siete puntos, de los cuales los casos del libro tocan especialmente estos:
+
+- **1.1 Contribuir a la sociedad y al bienestar humano**, reconociendo que todas las personas son partes interesadas en la computación.
+- **1.2 Evitar el daño.** Incluye considerar las consecuencias de los sistemas sobre quienes se ven afectados por ellos (caso 1).
+- **1.3 Ser honesto y digno de confianza.** No falsificar datos, no hacer afirmaciones engañosas, ser transparente sobre las limitaciones (caso 3).
+- **1.4 Ser justo y tomar medidas para no discriminar** (caso 1).
+- **1.6 Respetar la privacidad.** Usar los datos personales solo para fines legítimos, con las protecciones adecuadas, y reconocer que la tecnología permite reidentificar datos supuestamente anónimos (caso 2).
+- **1.7 Respetar la confidencialidad** (caso 2).
+
+## H.3 El Código de Ética del IEEE
+
+El Código de Ética del IEEE compromete a sus miembros, entre otras cosas, a priorizar la seguridad, la salud y el bienestar del público y a **proteger la privacidad** de los demás (caso 2); a **ser honestos y realistas al hacer afirmaciones o estimaciones basadas en los datos disponibles** y a rechazar el soborno en todas sus formas (caso 3); y a **tratar con justicia a todas las personas**, sin discriminación (caso 1). También pide buscar, aceptar y ofrecer críticas honestas del trabajo técnico, lo que en análisis de datos se traduce en hacer el trabajo verificable.
+
+## H.4 Una pregunta común
+
+Los tres casos comparten una pregunta que sirve como prueba rápida para cualquier decisión de análisis: **¿estaría dispuesto a explicar esta decisión, con sus razones y sus efectos, a las personas cuyos datos estoy usando?** Si la respuesta es no, la decisión merece revisarse.

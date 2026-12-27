@@ -1,0 +1,86 @@
+name: "descriptiva-con-R"
+output_dir: "docs"
+exclude: ["data", "herramientas", "README.md", "LICENSE", "*.csv", "*.zip"]
+navbar:
+  title: "Estadística descriptiva y probabilidad con R"
+  left:
+    - text: "Inicio"
+      href: index.html
+    - text: "Datos"
+      menu:
+        - text: "1. La estadística y los datos"
+          href: cap01.html
+        - text: "2. R, RStudio y R Commander"
+          href: cap02.html
+    - text: "Descripción"
+      menu:
+        - text: "3. Distribuciones de frecuencias"
+          href: cap03.html
+        - text: "4. Representación gráfica"
+          href: cap04.html
+        - text: "5. Tendencia central y posición"
+          href: cap05.html
+        - text: "6. Medidas de dispersión"
+          href: cap06.html
+        - text: "7. Forma, cajas y atípicos"
+          href: cap07.html
+    - text: "Relaciones"
+      menu:
+        - text: "8. Contingencia y correlación"
+          href: cap08.html
+        - text: "9. Regresión lineal simple"
+          href: cap09.html
+    - text: "Probabilidad"
+      menu:
+        - text: "10. Fundamentos de probabilidad"
+          href: cap10.html
+        - text: "11. Probabilidad condicional y Bayes"
+          href: cap11.html
+    - text: "Distribuciones"
+      menu:
+        - text: "12. Variables aleatorias y esperanza"
+          href: cap12.html
+        - text: "13. Distribuciones discretas"
+          href: cap13.html
+        - text: "14. Continuas y la normal"
+          href: cap14.html
+    - text: "Integración"
+      menu:
+        - text: "15. Del dato a la decisión"
+          href: cap15.html
+  right:
+    - text: "Recursos"
+      menu:
+        - text: "Datos y privacidad"
+          href: datos.html
+        - text: "Funciones auxiliares"
+          href: funciones.html
+        - text: "Instalar R y usar el repositorio"
+          href: instalar.html
+        - text: "Tablas estadísticas"
+          href: tablas.html
+        - text: "Formulario"
+          href: formulario.html
+        - text: "Glosario"
+          href: glosario.html
+        - text: "Guía del proyecto ABP"
+          href: guia-proyecto.html
+        - text: "Casos éticos"
+          href: casos-eticos.html
+    - text: "Acerca"
+      href: acerca.html
+    - icon: fa-github
+      href: https://github.com/dcastillo024/descriptiva-con-R
+output:
+  html_document:
+    theme: flatly
+    highlight: tango
+    toc: true
+    toc_float:
+      collapsed: true
+    toc_depth: 3
+    css: estilos.css
+    lang: es
+    mathjax: default
+    include:
+      after_body: _footer.html

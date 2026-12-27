@@ -1,0 +1,211 @@
+---
+title: "Capítulo 9. Regresión lineal simple"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 9** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap09.R`](scripts/cap09.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap09-setup, results='hide'}
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+hx <- c(1, 3, 4, 6, 6, 8, 9, 11); hy <- c(62, 78, 70, 80, 90, 84, 86, 90)
+m0 <- lm(hy ~ hx); b <- coef(m0)[2]; a <- coef(m0)[1]
+cs <- do.call(rbind, lapply(split(nf, nf$Curso), function(d)
+  data.frame(Curso = d$Curso[1], n = nrow(d), media = mean(d$Nota), s = sd(d$Nota))))
+cs <- subset(cs, n >= 30 & media >= 50)
+```
+
+## 9.2 El método de mínimos cuadrados
+
+```{r cap09-ej1-calc, include=FALSE}
+dx <- hx - mean(hx); dy <- hy - mean(hy)
+yhat <- a + b * hx; e <- hy - yhat
+```
+
+```{r cap09-fig1, fig.cap="Figura 9.1. Recta de mínimos cuadrados de la nota según las horas de estudio. Los segmentos verticales son los residuos: la recta es la que hace mínima la suma de sus cuadrados.", fig.height=3.6}
+horas <- c(1, 3, 4, 6, 6, 8, 9, 11)
+nota  <- c(62, 78, 70, 80, 90, 84, 86, 90)
+modelo <- lm(nota ~ horas)
+coef(modelo)
+par_libro()
+plot(horas, nota, pch = 16, col = COL["azul"], xlab = "Horas de estudio", ylab = "Nota",
+     xlim = c(0, 12), ylim = c(55, 95))
+abline(modelo, col = COL["rojo"], lwd = 2)
+segments(horas, nota, horas, fitted(modelo), lty = 2, col = "grey40")
+points(mean(horas), mean(nota), pch = 4, cex = 1.5, lwd = 2)
+```
+
+## 9.4 Residuos y diagnóstico
+
+```{r cap09-fig2, fig.cap="Figura 9.2. Regresión del rendimiento (millas por galón) sobre el peso de 32 automóviles (mtcars). Izquierda: datos y recta ajustada. Derecha: residuos frente a valores ajustados, con una curva suavizada; la forma de U sugiere una ligera curvatura.", fig.height=3.3, fig.width=7}
+m_car <- lm(mpg ~ wt, data = mtcars)
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 0.5, 0.5), las = 1, cex.axis = 0.8)
+plot(mpg ~ wt, data = mtcars, pch = 16, col = COL["azul"], xlab = "Peso (miles de libras)", ylab = "Millas por galón")
+abline(m_car, col = COL["rojo"], lwd = 2)
+plot(fitted(m_car), residuals(m_car), pch = 16, col = COL["azul"], xlab = "Valores ajustados", ylab = "Residuos")
+abline(h = 0, lty = 2); lines(lowess(fitted(m_car), residuals(m_car)), col = COL["rojo"], lwd = 2)
+par(op)
+```
+
+## 9.5 Bondad del ajuste: R² y error estándar residual
+
+```{r cap09-ej2-calc, include=FALSE}
+SCT <- sum(dy^2); SCE <- sum(e^2); SCR <- SCT - SCE; se <- sqrt(SCE / 6)
+```
+
+### La salida de summary
+
+```{r cap09-summary}
+summary(modelo)
+```
+
+## 9.6 Predicción y extrapolación
+
+```{r cap09-predict}
+predict(modelo, newdata = data.frame(horas = c(2, 7, 10)))      # dentro del rango
+predict(modelo, newdata = data.frame(horas = c(0, 20)))         # fuera del rango
+```
+
+## 9.7 Regresión con el registro de notas
+
+### Media y dispersión por curso
+
+```{r cap09-cursos}
+nf <- notas_finales()
+cs <- do.call(rbind, lapply(split(nf, nf$Curso), function(d)
+  data.frame(Curso = d$Curso[1], n = nrow(d), media = mean(d$Nota), s = sd(d$Nota))))
+cs <- subset(cs, n >= 30 & media >= 50)
+m_cs <- lm(s ~ media, data = cs)
+coef(m_cs)
+c(R2 = summary(m_cs)$r.squared, s_e = summary(m_cs)$sigma, s_y = sd(cs$s))
+range(cs$media)                                       # dominio de validez en x
+```
+
+```{r cap09-cursos-calc, include=FALSE}
+m_cs <- lm(s ~ media, data = cs); bc <- coef(m_cs); r2c <- summary(m_cs)$r.squared
+pr <- predict(m_cs, data.frame(media = c(75, 95, 40, 110)))
+```
+
+### El nivel de agregación también cambia la regresión
+
+```{r cap09-agregacion}
+a <- subset(nf, Ano >= 1990 & Ano <= 2025)
+m_ind <- lm(Nota ~ Ano, data = a)                                   # notas individuales
+prom  <- aggregate(Nota ~ Ano, data = a, FUN = mean)
+prom$n <- as.vector(table(a$Ano))
+m_agr <- lm(Nota ~ Ano, data = prom)                                # promedios anuales
+m_pon <- lm(Nota ~ Ano, data = prom, weights = n)                   # promedios ponderados por n
+rbind(individual = c(coef(m_ind), R2 = summary(m_ind)$r.squared),
+      promedios  = c(coef(m_agr), R2 = summary(m_agr)$r.squared),
+      ponderada  = c(coef(m_pon), R2 = summary(m_pon)$r.squared))
+```
+
+```{r cap09-agr-calc, include=FALSE}
+a <- subset(nf, Ano >= 1990 & Ano <= 2025); m_ind <- lm(Nota ~ Ano, data = a)
+prom <- aggregate(Nota ~ Ano, data = a, FUN = mean); prom$n <- as.vector(table(a$Ano))
+m_agr <- lm(Nota ~ Ano, data = prom); m_pon <- lm(Nota ~ Ano, data = prom, weights = n)
+```
+
+## 9.8 Relaciones no lineales: linealización
+
+### La ley de Zipf en los cursos
+
+```{r cap09-fig3, fig.cap="Figura 9.3. Número de notas finales de cada curso según su posición en el ordenamiento de mayor a menor. Izquierda: escalas originales, con una curva muy pronunciada. Derecha: escalas logarítmicas, donde la relación es aproximadamente lineal.", fig.height=3.3, fig.width=7}
+frec <- as.numeric(sort(table(nf$Curso), decreasing = TRUE))
+rango <- seq_along(frec)
+m_lin <- lm(frec ~ rango)
+m_log <- lm(log(frec) ~ log(rango))
+c(R2_lineal = summary(m_lin)$r.squared, R2_loglog = summary(m_log)$r.squared, pendiente = coef(m_log)[2])
+op <- par(mfrow = c(1, 2), mar = c(4, 4.4, 0.5, 0.5), las = 1, cex.axis = 0.8)
+plot(rango, frec, pch = 16, cex = 0.4, col = COL["azul"], xlab = "Posición del curso", ylab = "Notas finales")
+plot(log(rango), log(frec), pch = 16, cex = 0.4, col = COL["azul"], xlab = "ln(posición)", ylab = "ln(notas)")
+abline(m_log, col = COL["rojo"], lwd = 2)
+par(op)
+```
+
+```{r cap09-zipf-calc, include=FALSE}
+frec <- as.numeric(sort(table(nf$Curso), decreasing = TRUE)); rango <- seq_along(frec)
+m_lin <- lm(frec ~ rango); m_log <- lm(log(frec) ~ log(rango))
+```
+
+## 9.9 Puntos influyentes
+
+```{r cap09-fig4, fig.cap="Figura 9.4. Efecto de un punto influyente. Los ocho estudiantes del ejemplo 9.1 más un noveno que estudió 25 horas y obtuvo 60. La recta con el nuevo punto (roja) es casi horizontal; la recta original (azul punteada) describe bien a los ocho estudiantes.", fig.height=3.4}
+horas9 <- c(horas, 25); nota9 <- c(nota, 60)
+m9 <- lm(nota9 ~ horas9)
+rbind(sin_punto = coef(modelo), con_punto = coef(m9))
+par_libro()
+plot(horas9, nota9, pch = 16, col = c(rep(COL["azul"], 8), COL["rojo"]), xlab = "Horas de estudio", ylab = "Nota")
+abline(modelo, col = COL["azul"], lty = 2, lwd = 2); abline(m9, col = COL["rojo"], lwd = 2)
+```
+
+```{r cap09-infl-calc, include=FALSE}
+m9 <- lm(c(hy, 60) ~ c(hx, 25))
+```
+
+## 9.10 Caso ético 1: sesgo algorítmico
+
+### El caso
+
+```{r cap09-sat}
+s6 <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+s6$reprobo <- s6$EstadoNota == "Reprobado"
+set.seed(2026)
+idx <- sample(nrow(s6), round(0.7 * nrow(s6)))
+hist_ <- s6[idx, ]; nuevo <- s6[-idx, ]                       # datos históricos y matrículas «nuevas»
+tasa_curso <- tapply(hist_$reprobo, hist_$Curso, mean)
+pocos <- names(which(table(hist_$Curso) < 30))
+tasa_curso[pocos] <- mean(hist_$reprobo)                       # cursos con pocos datos: tasa global
+tasa_carrera <- tapply(hist_$reprobo, hist_$carrera, mean)
+nuevo$riesgoA <- tasa_curso[nuevo$Curso]
+nuevo$riesgoA[is.na(nuevo$riesgoA)] <- mean(hist_$reprobo)
+nuevo$riesgoB <- tasa_carrera[nuevo$carrera]
+evaluar <- function(alerta, y) c(alertadas = 100 * mean(alerta),
+  aciertos = 100 * mean(y[alerta]),                              # % de alertas que reprobaron
+  detectados = 100 * mean(alerta[y]),                            # % de reprobados alertados
+  falsas_por_acierto = sum(alerta & !y) / sum(alerta & y))
+round(rbind(A = evaluar(nuevo$riesgoA >= 0.10, nuevo$reprobo),
+            B = evaluar(nuevo$riesgoB >= 0.10, nuevo$reprobo)), 2)
+round(100 * rbind(A = tapply(nuevo$riesgoA >= 0.10, nuevo$carrera, mean),
+                  B = tapply(nuevo$riesgoB >= 0.10, nuevo$carrera, mean)), 1)   # % alertado por carrera
+```
+
+```{r cap09-sat-calc, include=FALSE}
+s6 <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO")); s6$reprobo <- s6$EstadoNota == "Reprobado"
+set.seed(2026); idx <- sample(nrow(s6), round(0.7 * nrow(s6))); hist_ <- s6[idx, ]; nuevo <- s6[-idx, ]
+tasa_curso <- tapply(hist_$reprobo, hist_$Curso, mean); tasa_curso[names(which(table(hist_$Curso) < 30))] <- mean(hist_$reprobo)
+tasa_carrera <- tapply(hist_$reprobo, hist_$carrera, mean)
+nuevo$riesgoA <- tasa_curso[nuevo$Curso]; nuevo$riesgoA[is.na(nuevo$riesgoA)] <- mean(hist_$reprobo); nuevo$riesgoB <- tasa_carrera[nuevo$carrera]
+alA <- nuevo$riesgoA >= 0.10; alB <- nuevo$riesgoB >= 0.10; y <- nuevo$reprobo
+ev <- function(al) c(al = mean(al), vpp = mean(y[al]), sens = mean(al[y]), fp = sum(al & !y) / sum(al & y))
+eA <- ev(alA); eB <- ev(alB); pcA <- tapply(alA, nuevo$carrera, mean)
+```
+
+## Desafío de integración en R
+
+**Un modelo con su dominio.** En este desafío usted construirá un modelo de regresión con el registro, lo evaluará y lo comunicará con sus límites, como en el laboratorio integrador 2.
+
+**Parte A. Modelo.** Con las estadísticas por curso (al menos 30 notas finales y media de al menos 50), ajuste la regresión de la desviación estándar sobre la media. Presente el diagrama de dispersión con la recta, la tabla de coeficientes, $R^2$, $s_e$ y $s_y$, y el gráfico de residuos.
+
+**Parte B. Influencia y dominio.** Identifique los cinco cursos con mayor apalancamiento (los más alejados de la media de $x$) y los cinco con mayores residuos en valor absoluto. Ajuste el modelo sin cada grupo y compare la pendiente y el $R^2$. Calcule predicciones para medias de 60, 80, 95 y 105, e indique cuáles son extrapolaciones.
+
+**Parte C. Agregación y ética.** Ajuste la regresión de la nota sobre el año con las notas individuales y con los promedios anuales (sin ponderar y ponderados). Explique las diferencias. Finalmente, redacte un párrafo de 150 a 200 palabras que responda: si una institución quisiera usar su modelo de la parte A para decidir qué cursos revisar, ¿qué advertencias le haría?
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Modelo ajustado, interpretado en unidades y con diagnóstico | 30 % |
+| Análisis de influencia y predicciones con su dominio de validez | 25 % |
+| Comparación de niveles de agregación bien explicada | 20 % |
+| Advertencias éticas concretas y sin lenguaje causal | 25 % |
+

@@ -1,0 +1,73 @@
+---
+title: "Los datos del libro y sus reglas de privacidad"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+```{r apAC-setup, include=FALSE}
+reg <- cargar_registro(); nf <- notas_finales(reg)
+raw <- read.csv(.p("data/Record_Unificado_anonimo.csv"), encoding = "UTF-8")
+```
+
+::: {.aviso}
+**Cómo obtener el registro de notas.** El archivo `Record_Unificado_anonimo.csv` no se publica en este sitio ni en el repositorio, porque contiene notas reales aunque no tenga identificadores. Los estudiantes del curso lo descargan desde Moodle y lo guardan en la carpeta `data/` del proyecto. Los ejemplos que usan conjuntos de datos de R (`mtcars`, `iris`, `faithful`, etc.) funcionan sin ese archivo.
+:::
+
+## B.1 El registro académico unificado
+
+El archivo `Record_Unificado_anonimo.csv` contiene `r format(nrow(raw), big.mark = " ")` registros de matrícula y calificación de cursos, con `r ncol(raw)` variables, entre `r min(reg$Ano, na.rm = TRUE)` y `r max(reg$Ano, na.rm = TRUE)`. Cada fila es la participación de un estudiante en un curso, en un periodo y un grupo determinados. El archivo no contiene nombres, carnés, fechas de nacimiento ni ningún otro identificador personal directo.
+
+| Variable | Tipo | Descripción |
+| --- | --- | --- |
+| `Ano` | Cuantitativa discreta | Año académico del curso |
+| `Codigo_carrera`, `Descripción_Carrera` | Nominal | Código y nombre de la escuela o carrera |
+| `NIVEL`, `Descripción_Nivel` | Nominal | Grado del plan (bachillerato, licenciatura, maestría…) |
+| `Codigo_Plan`, `Descripción_Plan` | Nominal | Plan de estudios |
+| `Curso`, `Descripción_curso` | Nominal | Código y nombre del curso |
+| `CursoOptativo`, `CursoParaOferta` | Nominal | Marcas administrativas del curso (optativo, ofertable) |
+| `EstadoAdmision` | Nominal | Situación del estudiante en el plan (activo, inactivo, egresado, graduado…) |
+| `EstadoNota`, `EstadoNotaExt` | Nominal | Estado de la calificación: aprobado, reprobado, retirado, tutoría, suficiencia, convalidado… |
+| `Nota`, `NotaExt` | Cuantitativa (0–100) | Calificación final del curso, registrada en enteros |
+| `Grupo` | Nominal (código numérico) | Grupo o sección del curso |
+| `Periodo`, `SubPeriodo`, `TipoPeriodo` | Ordinal / nominal | Periodo académico dentro del año y tipo de calendario |
+| `Sede`, `Compania` | Nominal | Códigos institucionales (un solo valor en este archivo) |
+| `Origen` | Nominal | Procedencia del registro en el sistema |
+
+*Tabla B.1. Variables del registro.*
+
+## B.2 Depuración y definiciones
+
+La función `cargar_registro()` aplica las decisiones del capítulo 2: corrige el nombre de una columna mal escrito, pasa los códigos de curso a mayúsculas y elimina espacios, crea la variable `carrera` (el código sin los dígitos finales), unifica variantes de categorías y marca como faltantes los años imposibles. No elimina duplicados, ceros ni contradicciones entre estado y nota: se conservan y se discuten donde corresponde.
+
+Las **notas finales**, usadas en la mayoría de los análisis, son los registros con estado aprobado o reprobado y una nota no faltante: `r format(nrow(nf), big.mark = " ")` registros. Su distribución por estado y por carrera (solo carreras con al menos 5 notas) es:
+
+```{r apB-tabla, echo=FALSE}
+tc <- table(nf$carrera); tc <- tc[tc >= 5]
+knitr::kable(data.frame(Carrera = names(tc), Notas = format(as.vector(tc), big.mark = " "),
+                        Reprobacion = ifelse(as.vector(tc) >= 100, pc(as.vector(tapply(nf$EstadoNota == "Reprobado", nf$carrera, mean)[names(tc)])), "—")),
+             col.names = c("Carrera", "Notas finales", "Reprobación"), align = "lrr")
+```
+
+*Tabla B.2. Notas finales por carrera. La tasa de reprobación se omite en las carreras con menos de 100 notas, donde una tasa podría revelar el resultado de grupos muy pequeños.*
+
+Dos rasgos del registro aparecen a lo largo del libro y conviene tenerlos presentes: el amontonamiento de notas en 70 (capítulos 3 y 4) y la escasez de reprobaciones y retiros en los años anteriores a 2001, que sugiere que esos registros están incompletos (capítulo 15).
+
+## B.3 Reglas de privacidad
+
+1\. Solo se usan datos anonimizados.
+
+2\. **Ninguna tabla, figura o cifra muestra un grupo con menos de 5 casos.** Si una combinación de filtros deja menos de 5, se suprime.
+
+3\. Se vigilan los cuasi-identificadores (curso, año, periodo, grupo, carrera): su combinación puede aislar a una persona aunque ninguno lo haga por separado (capítulo 11).
+
+4\. Se evita publicar grupos homogéneos (todos aprobados o todos reprobados) cuando la pertenencia al grupo revelaría el resultado de una persona.
+
+5\. Se aplica supresión secundaria cuando una celda suprimida puede reconstruirse por diferencia con los totales.
+
+6\. Los tableros muestran solo datos agregados y comprueban el tamaño de cada vista antes de mostrarla (capítulo 15).
+
+## B.4 Conjuntos de datos de R
+
+Además del registro, el libro usa conjuntos incluidos en R, que se cargan con su nombre: `iris` (medidas de flores), `mtcars` (características de automóviles), `cars` (velocidad y distancia de frenado), `faithful` (erupciones de un géiser), `airquality` (calidad del aire en Nueva York), `chickwts` (peso de pollos según la dieta), `warpbreaks` (roturas de hilo), `InsectSprays` (insecticidas), `precip` (precipitación en ciudades), `anscombe` (el cuarteto de Anscombe), `UCBAdmissions` (admisiones de Berkeley, paradoja de Simpson) y `Titanic` (pasajeros del Titanic). Su documentación se consulta con `?nombre`.

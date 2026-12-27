@@ -1,0 +1,45 @@
+---
+title: "Funciones auxiliares"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+Las funciones que el libro usa en varios capítulos están reunidas en un solo archivo, [`R/funciones.R`](R/funciones.R), que se carga desde la carpeta del proyecto con una línea:
+
+```{r cargar}
+source("R/funciones.R")
+```
+
+Todas usan solo R base. Cada script de capítulo empieza cargando este archivo, aunque el código del capítulo vuelve a programar las funciones donde el libro las presenta, para que se pueda seguir la explicación.
+
+| Función | Para qué sirve | Capítulo |
+| --- | --- | --- |
+| `cargar_registro`, `notas_finales` | Leer el registro aplicando las decisiones de depuración, y quedarse con las notas finales | [2](cap02.html) y todos |
+| `f`, `pc`, `ic`, `fm` | Escribir números, porcentajes e intervalos con coma decimal | Todos |
+| `COL`, `par_libro` | Paleta y márgenes de los gráficos del libro | Todos |
+| `tabla_frec` | Tabla de frecuencias absolutas, relativas y acumuladas | [3](cap03.html) |
+| `moda` | Todas las modas de un vector | [5](cap05.html) |
+| `cv` | Coeficiente de variación | [6](cap06.html) |
+| `g1`, `g2`, `perfil` | Asimetría y curtosis por momentos, ficha descriptiva completa | [7](cap07.html) |
+| `p_coincidir` | Probabilidad de coincidencias (paradoja del cumpleaños, colisiones) | [10](cap10.html) |
+| `bayes`, `vpp` | Teorema de Bayes y valor predictivo positivo | [11](cap11.html) |
+| `suprimir`, `tam_clase`, `riesgo` | Suprimir celdas pequeñas y medir el riesgo de reidentificación | [11](cap11.html), [15](cap15.html) |
+
+## Ejemplos
+
+```{r ejemplos}
+f(3.14159); pc(0.1554); ic(70.9, 75.8, 1)
+tabla_frec(c(2, 3, 3, 5, 5, 5, 8))
+round(perfil(mtcars$mpg), 2)
+bayes(c(M1 = 0.30, M2 = 0.45, M3 = 0.25), c(0.02, 0.03, 0.02))
+vpp(prev = 0.005, sens = 0.95, esp = 0.97)
+suprimir(table(c(rep("A", 12), rep("B", 3), rep("C", 7))))
+```
+
+## Código completo
+
+```{r codigo, echo=FALSE, comment=""}
+cat(readLines("R/funciones.R", encoding = "UTF-8"), sep = "\n")
+```

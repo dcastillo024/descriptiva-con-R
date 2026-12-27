@@ -1,0 +1,82 @@
+---
+title: "Glosario español-inglés"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+| Español | Inglés |
+| --- | --- |
+| Aleatorio | *Random* |
+| Amplitud de clase | *Class width* |
+| Asimetría | *Skewness* |
+| Atípico | *Outlier* |
+| Coeficiente de determinación | *Coefficient of determination* |
+| Coeficiente de variación | *Coefficient of variation* |
+| Combinación | *Combination* |
+| Conjunto de datos | *Dataset* |
+| Correlación | *Correlation* |
+| Covarianza | *Covariance* |
+| Cuantil, cuartil, percentil | *Quantile, quartile, percentile* |
+| Cuasi-identificador | *Quasi-identifier* |
+| Curtosis | *Kurtosis* |
+| Dato faltante | *Missing value* |
+| Densidad | *Density* |
+| Depuración de datos | *Data cleaning* |
+| Desviación estándar | *Standard deviation* |
+| Diagrama de caja | *Boxplot* |
+| Diagrama de dispersión | *Scatter plot* |
+| Diagrama de tallo y hojas | *Stem-and-leaf plot* |
+| Distribución de frecuencias | *Frequency distribution* |
+| Distribución muestral | *Sampling distribution* |
+| Error estándar | *Standard error* |
+| Escala nominal, ordinal, de intervalo, de razón | *Nominal, ordinal, interval, ratio scale* |
+| Espacio muestral | *Sample space* |
+| Esperanza, valor esperado | *Expectation, expected value* |
+| Especificidad | *Specificity* |
+| Estadística descriptiva, inferencial | *Descriptive, inferential statistics* |
+| Estandarización | *Standardization* |
+| Evento | *Event* |
+| Eventos mutuamente excluyentes | *Mutually exclusive events* |
+| Falacia ecológica | *Ecological fallacy* |
+| Falso positivo | *False positive* |
+| Frecuencia relativa acumulada | *Cumulative relative frequency* |
+| Función de distribución acumulada | *Cumulative distribution function (CDF)* |
+| Función de probabilidad | *Probability mass function (PMF)* |
+| Gráfico cuantil-cuantil | *Q-Q plot* |
+| Histograma | *Histogram* |
+| Independencia | *Independence* |
+| Intervalo de confianza | *Confidence interval* |
+| Ley de los grandes números | *Law of large numbers* |
+| Marca de clase | *Class midpoint* |
+| Media, mediana, moda | *Mean, median, mode* |
+| Media recortada | *Trimmed mean* |
+| Muestra, población | *Sample, population* |
+| Muestreo aleatorio simple | *Simple random sampling* |
+| Muestreo estratificado | *Stratified sampling* |
+| Paradoja de Simpson | *Simpson's paradox* |
+| Parámetro, estadístico | *Parameter, statistic* |
+| Permutación | *Permutation* |
+| Prevalencia, tasa base | *Prevalence, base rate* |
+| Privacidad diferencial | *Differential privacy* |
+| Probabilidad condicional | *Conditional probability* |
+| Probabilidad a priori, a posteriori | *Prior, posterior probability* |
+| Puntaje z | *z-score* |
+| Rango intercuartílico | *Interquartile range (IQR)* |
+| Recta de mínimos cuadrados | *Least-squares line* |
+| Registro previo | *Preregistration* |
+| Regresión hacia la media | *Regression to the mean* |
+| Reidentificación | *Re-identification* |
+| Residuo | *Residual* |
+| Sensibilidad | *Sensitivity* |
+| Sesgo de selección | *Selection bias* |
+| Sobredispersión | *Overdispersion* |
+| Tabla de contingencia | *Contingency table* |
+| Tablero | *Dashboard* |
+| Teorema central del límite | *Central limit theorem* |
+| Valor predictivo positivo | *Positive predictive value (PPV)* |
+| Variable aleatoria | *Random variable* |
+| Variable sustituta | *Proxy variable* |
+| Varianza | *Variance* |
+| Verosimilitud | *Likelihood* |

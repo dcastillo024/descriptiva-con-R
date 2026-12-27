@@ -1,0 +1,225 @@
+---
+title: "Capítulo 7. Forma de la distribución, diagramas de caja y valores atípicos"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+knitr::opts_chunk$set(dpi = 144, out.width = "100%")
+```
+
+::: {.aviso}
+Esta página reúne el código R del **capítulo 7** del libro, en el mismo orden del texto y con sus salidas reales.
+La explicación de cada ejemplo está en el libro. Para trabajar en su computadora, descargue el script
+[`cap07.R`](scripts/cap07.R) y lea antes la página [Datos](datos.html).
+:::
+
+```{r cap07-setup, results='hide'}
+suppressPackageStartupMessages(library(fBasics))
+set.seed(2026)
+reg <- cargar_registro()
+nf  <- notas_finales(reg)
+nota <- nf$Nota
+bs  <- boxplot.stats(nota)
+keep <- !(nota %in% bs$out)
+rep_all <- mean(nf$EstadoNota == "Reprobado"); rep_keep <- mean(nf$EstadoNota[keep] == "Reprobado")
+g1f <- function(x) { d <- x - mean(x); mean(d^3) / mean(d^2)^1.5 }
+g2f <- function(x) { d <- x - mean(x); mean(d^4) / mean(d^2)^2 - 3 }
+x12 <- c(40, 62, 68, 70, 72, 74, 76, 78, 80, 80, 84, 92)
+```
+
+## 7.2 Asimetría
+
+```{r cap07-ej1-calc, include=FALSE}
+d12 <- x12 - mean(x12); m2 <- mean(d12^2); m3 <- mean(d12^3); m4 <- mean(d12^4)
+q12 <- quantile(x12, c(.25, .5, .75))
+```
+
+### Asimetría en R
+
+```{r cap07-asim}
+g1 <- function(x) { d <- x - mean(x); mean(d^3) / mean(d^2)^1.5 }   # Fisher, por momentos
+x12 <- c(40, 62, 68, 70, 72, 74, 76, 78, 80, 80, 84, 92)
+library(fBasics)
+c(momentos = g1(x12), fBasics = skewness(x12), ajustado = e1071::skewness(x12, type = 2))
+```
+
+```{r cap07-fig1, fig.cap="Figura 7.1. Tres formas de asimetría con datos reales. Izquierda: tiempo de espera entre erupciones del géiser Old Faithful (`faithful$waiting`), con asimetría pequeña pero bimodal. Centro: precipitación de 70 ciudades (`precip`), con asimetría leve. Derecha: notas finales del registro, con asimetría negativa fuerte.", fig.height=2.9, fig.width=7}
+op <- par(mfrow = c(1, 3), mar = c(4, 3, 2, 0.5), las = 1, cex.axis = 0.75)
+datos <- list(waiting = faithful$waiting, precip = precip, notas = notas_finales()$Nota)
+for (nm in names(datos)) {
+  x <- datos[[nm]]
+  hist(x, breaks = 20, col = "grey80", border = "white", main = paste0(nm, ": g1 = ", round(g1(x), 2)),
+       cex.main = 0.9, xlab = "", ylab = "")
+}
+par(op)
+```
+
+## 7.3 Curtosis
+
+```{r cap07-fig2, fig.cap="Figura 7.2. Tres distribuciones simuladas con media 0 y desviación estándar 1: uniforme (platicúrtica), normal (mesocúrtica) y t de Student con 5 grados de libertad, reescalada (leptocúrtica). La diferencia está en las colas: la t produce valores lejanos con mucha más frecuencia.", fig.height=3}
+set.seed(2026)
+u  <- runif(1e5, -sqrt(3), sqrt(3))
+z  <- rnorm(1e5)
+t5 <- rt(1e5, 5) / sqrt(5 / 3)
+g2 <- function(x) { d <- x - mean(x); mean(d^4) / mean(d^2)^2 - 3 }
+round(c(uniforme = g2(u), normal = g2(z), t5 = g2(t5)), 2)
+par_libro()
+plot(density(t5), xlim = c(-5, 5), lwd = 2, col = COL["rojo"], main = "", xlab = "x", ylab = "Densidad")
+lines(density(z), lwd = 2, col = COL["azul"])
+lines(density(u), lwd = 2, col = COL["oro"])
+legend("topright", c("t (leptocúrtica)", "normal (mesocúrtica)", "uniforme (platicúrtica)"),
+       col = COL[c("rojo", "azul", "oro")], lwd = 2, bty = "n", cex = 0.85)
+```
+
+## 7.4 El diagrama de caja
+
+```{r cap07-ej2-calc, include=FALSE}
+Q1 <- unname(q12[1]); Q3 <- unname(q12[3]); R <- Q3 - Q1
+vi <- Q1 - 1.5 * R; vs <- Q3 + 1.5 * R
+bi <- min(x12[x12 >= vi]); bsup <- max(x12[x12 <= vs])
+```
+
+### El diagrama de caja en R
+
+```{r cap07-boxstats}
+boxplot.stats(x12)$stats          # bigote inf., bisagra inf., mediana, bisagra sup., bigote sup.
+boxplot.stats(x12)$out            # atípicos
+```
+
+```{r cap07-fig3, fig.cap="Figura 7.3. Anatomía del diagrama de caja de las 12 notas del ejemplo 7.1. La caja va de la bisagra inferior a la superior; las líneas punteadas marcan las vallas, que no forman parte del gráfico.", fig.height=3.2}
+st <- boxplot.stats(x12)$stats
+par(mar = c(4, 1, 0.5, 1), cex.axis = 0.85)
+boxplot(x12, horizontal = TRUE, col = "grey85", ylim = c(30, 100), xlab = "Nota", boxwex = 0.6)
+abline(v = c(st[2] - 1.5 * (st[4] - st[2]), st[4] + 1.5 * (st[4] - st[2])), lty = 3, col = COL["rojo"])
+text(c(st[2], st[3], st[4], 40), 1.42, c("Q1", "Me", "Q3", "atípico"), cex = 0.8)
+text(c(st[1], st[5]), 0.62, c("bigote", "bigote"), cex = 0.8)
+```
+
+## 7.5 Valores atípicos: detectar, investigar, decidir, documentar
+
+```{r cap07-atipicos}
+nota <- notas_finales()$Nota
+b <- boxplot.stats(nota)
+b$stats                                       # bigotes y bisagras
+length(b$out); range(b$out)                   # cuántos atípicos y entre qué valores
+round(c(media = mean(nota), media_sin_atipicos = mean(nota[!(nota %in% b$out)])), 2)
+```
+
+## 7.6 Comparar grupos con diagramas de caja
+
+```{r cap07-fig4, fig.cap="Figura 7.4. Notas finales de las seis carreras principales, ordenadas por mediana. El ancho de cada caja es proporcional a la raíz cuadrada del número de notas (`varwidth = TRUE`).", fig.height=3.8}
+nf <- notas_finales()
+seis <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+seis$carrera <- reorder(factor(seis$carrera), seis$Nota, median)
+par(mar = c(4, 4.2, 0.5, 0.5), las = 1, cex.axis = 0.85)
+boxplot(Nota ~ carrera, data = seis, varwidth = TRUE, col = "grey85", outcex = 0.4,
+        outcol = adjustcolor(COL["rojo"], 0.3), xlab = "", ylab = "Nota final")
+```
+
+```{r cap07-grupos}
+forma <- function(x) c(mediana = median(x), RIC = IQR(x), g1 = g1(x), g2 = g2(x),
+                       pct_atipicos = 100 * length(boxplot.stats(x)$out) / length(x))
+round(t(sapply(split(seis$Nota, seis$carrera), forma)), 2)
+```
+
+```{r cap07-grupos-calc, include=FALSE}
+seis <- subset(nf, carrera %in% c("ADMN", "EDUC", "ENFE", "ING", "PSIC", "TEO"))
+fg <- t(sapply(split(seis$Nota, seis$carrera), function(x) c(md = median(x), g1 = g1f(x), at = 100 * length(boxplot.stats(x)$out) / length(x))))
+```
+
+### Los atípicos ocultos
+
+```{r cap07-fig5, fig.cap="Figura 7.5. Peso de 71 pollos: diagrama de caja global (izquierda) y por tipo de alimento (derecha). Los atípicos del grupo sunflower solo aparecen al desagregar.", fig.height=3.3, fig.width=7}
+op <- par(mfrow = c(1, 2), mar = c(5, 4, 0.5, 0.5), las = 1, cex.axis = 0.75)
+layout(matrix(1:2, 1), widths = c(1, 3))
+boxplot(chickwts$weight, col = "grey85", ylab = "Peso (g)")
+boxplot(weight ~ reorder(feed, weight, median), data = chickwts, col = "grey85", xlab = "", las = 2)
+par(op)
+boxplot.stats(chickwts$weight)$out
+boxplot.stats(chickwts$weight[chickwts$feed == "sunflower"])$out
+```
+
+## 7.7 Lo que el diagrama de caja no muestra
+
+```{r cap07-fig6, fig.cap="Figura 7.6. Dos conjuntos de 300 datos con el mismo resumen de cinco números y, por lo tanto, el mismo diagrama de caja. Uno es unimodal y el otro bimodal. Los puntos superpuestos revelan lo que la caja oculta. Datos simulados.", fig.height=3.6, fig.width=7}
+set.seed(2026)
+bimodal <- c(rnorm(150, 60, 6), rnorm(150, 85, 6))
+uni <- rnorm(300, 72, 10)
+# transformamos 'uni' por tramos para que tenga los mismos cinco números que 'bimodal'
+fb <- fivenum(bimodal); fu <- fivenum(uni)
+unimodal <- approx(fu, fb, xout = uni)$y
+rbind(bimodal = fivenum(bimodal), unimodal = fivenum(unimodal))
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 1, 0.5), las = 1, cex.axis = 0.8)
+boxplot(list(Unimodal = unimodal, Bimodal = bimodal), col = "grey90", ylab = "Valor")
+stripchart(list(unimodal, bimodal), vertical = TRUE, method = "jitter", add = TRUE,
+           pch = 16, cex = 0.4, col = adjustcolor(COL["azul"], 0.5))
+plot(density(bimodal), lwd = 2, col = COL["rojo"], main = "", xlab = "Valor", ylab = "Densidad")
+lines(density(unimodal), lwd = 2, col = COL["azul"])
+legend("topleft", c("bimodal", "unimodal"), col = COL[c("rojo", "azul")], lwd = 2, bty = "n", cex = 0.8)
+par(op)
+```
+
+## 7.8 El gráfico cuantil-cuantil
+
+```{r cap07-fig7, fig.cap="Figura 7.7. Gráficos cuantil-cuantil normales. Izquierda: longitud del sépalo de iris, cercana a la normal. Centro: tiempos de respuesta del servidor B del capítulo 6, con asimetría positiva. Derecha: notas finales de IS-231, con asimetría negativa y escalones por las notas enteras.", fig.height=2.9, fig.width=7}
+set.seed(2026)
+srvB <- round(200 * rlnorm(500, -0.5 * 0.6^2, 0.6), 1)
+is231 <- nf$Nota[nf$Curso == "IS231"]
+op <- par(mfrow = c(1, 3), mar = c(4, 3.6, 2, 0.5), las = 1, cex.axis = 0.75)
+for (d in list(list(iris$Sepal.Length, "Sépalo (iris)"), list(srvB, "Servidor B"), list(is231, "IS-231"))) {
+  qqnorm(d[[1]], main = d[[2]], cex.main = 0.9, pch = 16, cex = 0.5, col = COL["azul"],
+         xlab = "Cuantiles normales", ylab = "")
+  qqline(d[[1]], col = COL["rojo"], lwd = 2)
+}
+par(op)
+```
+
+## 7.9 Laboratorio integrador 1: perfil descriptivo del rendimiento
+
+```{r cap07-ficha}
+perfil <- function(x) {
+  b <- boxplot.stats(x)
+  c(n = length(x), media = mean(x), mediana = median(x),
+    moda = as.numeric(names(which.max(table(x)))),
+    s = sd(x), RIC = IQR(x), CV = 100 * sd(x) / mean(x),
+    Q1 = quantile(x, 0.25, names = FALSE), Q3 = quantile(x, 0.75, names = FALSE),
+    g1 = g1(x), g2 = g2(x), atipicos = length(b$out), pct_atipicos = 100 * length(b$out) / length(x))
+}
+ing <- nf$Nota[nf$carrera == "ING"]
+round(perfil(ing), 2)
+```
+
+```{r cap07-ficha-calc, include=FALSE}
+ing <- nf$Nota[nf$carrera == "ING"]; bi <- boxplot.stats(ing)
+```
+
+```{r cap07-fig8, fig.cap="Figura 7.8. Perfil gráfico de las notas finales de Ingeniería: histograma con clases de 5 puntos y diagrama de caja horizontal en la misma escala.", fig.height=3.6}
+layout(matrix(1:2, 2), heights = c(3, 1.2))
+par(mar = c(0.5, 4, 0.5, 0.5), las = 1, cex.axis = 0.8)
+hist(ing, breaks = seq(0, 100, 5), right = FALSE, include.lowest = TRUE, col = "grey80",
+     border = "white", main = "", xlab = "", ylab = "Frecuencia", xaxt = "n")
+abline(v = c(mean(ing), median(ing)), col = COL[c("rojo", "azul")], lwd = 2, lty = c(1, 2))
+par(mar = c(4, 4, 0, 0.5))
+boxplot(ing, horizontal = TRUE, col = "grey85", ylim = c(0, 100), xlab = "Nota final", outcex = 0.5)
+layout(1)
+```
+
+## Desafío de integración en R
+
+**Perfil descriptivo de una carrera.** Este desafío reproduce, en pequeño, el laboratorio integrador 1 del curso.
+
+**Parte A. Perfil.** Elija una de las seis carreras principales. Para sus notas finales, construya la ficha completa (función `perfil`) y una figura con histograma y diagrama de caja en la misma escala.
+
+**Parte B. Atípicos.** Aplique el procedimiento de la sección 7.5: detecte los atípicos con las vallas de Tukey, describa su rango y su relación con el estado de la nota (aprobado o reprobado), decida qué hacer con ellos y documente la decisión en una bitácora. Muestre cómo cambian la media, la desviación estándar, $g_1$ y $g_2$ con y sin atípicos, y explique por qué la mediana y el RIC casi no cambian.
+
+**Parte C. Comparación e informe.** Compare su carrera con las otras cinco mediante diagramas de caja ordenados por mediana. Redacte un perfil de 150 a 200 palabras, como el del ejemplo 7.3, que describa centro, dispersión, forma y atípicos, y que diga qué grupo de estudiantes no queda bien descrito por el centro. No muestre grupos con menos de cinco casos.
+
+**Entregable.** Un archivo R Markdown que se ejecute sin errores, con el informe en HTML o Word.
+
+| Criterio | Peso |
+| --- | --- |
+| Ficha y figura correctas, con el método de cálculo declarado | 25 % |
+| Tratamiento de atípicos según los cuatro pasos, con bitácora | 30 % |
+| Comparación entre carreras bien interpretada | 20 % |
+| Perfil redactado con precisión y honestidad sobre lo que el centro no muestra | 25 % |
+

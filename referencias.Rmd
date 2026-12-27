@@ -1,0 +1,61 @@
+---
+title: "Referencias"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+[1] R. E. Walpole, R. H. Myers, S. L. Myers y K. Ye, *Probabilidad y estadística para ingeniería y ciencias*, 9.ª ed. México: Pearson Educación, 2012.
+
+[2] J. L. Devore, *Probabilidad y estadística para ingeniería y ciencias*, 7.ª ed. México: Cengage Learning, 2008.
+
+[3] D. Freedman, R. Pisani y R. Purves, *Statistics*, 4.ª ed. Nueva York, NY, EE. UU.: W. W. Norton, 2007.
+
+[4] J. W. Tukey, *Exploratory Data Analysis*. Reading, MA, EE. UU.: Addison-Wesley, 1977.
+
+[5] E. R. Tufte, *The Visual Display of Quantitative Information*, 2.ª ed. Cheshire, CT, EE. UU.: Graphics Press, 2001.
+
+[6] D. Huff, *How to Lie with Statistics*. Nueva York, NY, EE. UU.: W. W. Norton, 1954.
+
+[7] F. J. Anscombe, “Graphs in statistical analysis,” *The American Statistician*, vol. 27, no. 1, pp. 17–21, 1973.
+
+[8] P. J. Bickel, E. A. Hammel y J. W. O'Connell, “Sex bias in graduate admissions: Data from Berkeley,” *Science*, vol. 187, no. 4175, pp. 398–404, 1975.
+
+[9] W. S. Robinson, “Ecological correlations and the behavior of individuals,” *American Sociological Review*, vol. 15, no. 3, pp. 351–357, 1950.
+
+[10] A. N. Kolmogorov, *Grundbegriffe der Wahrscheinlichkeitsrechnung*. Berlín, Alemania: Springer, 1933.
+
+[11] L. Sweeney, “k-anonymity: A model for protecting privacy,” *International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems*, vol. 10, no. 5, pp. 557–570, 2002.
+
+[12] A. Machanavajjhala, D. Kifer, J. Gehrke y M. Venkitasubramaniam, “l-diversity: Privacy beyond k-anonymity,” *ACM Transactions on Knowledge Discovery from Data*, vol. 1, no. 1, art. 3, 2007.
+
+[13] C. Dwork, F. McSherry, K. Nissim y A. Smith, “Calibrating noise to sensitivity in private data analysis,” en *Theory of Cryptography Conference (TCC)*, 2006, pp. 265–284.
+
+[14] J. P. Simmons, L. D. Nelson y U. Simonsohn, “False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant,” *Psychological Science*, vol. 22, no. 11, pp. 1359–1366, 2011.
+
+[15] A. Gelman y E. Loken, “The garden of forking paths: Why multiple comparisons can be a problem, even when there is no ‘fishing expedition’ or ‘p-hacking’ and the research hypothesis was posited ahead of time,” Department of Statistics, Columbia University, Nueva York, NY, EE. UU., 2013.
+
+[16] J. Angwin, J. Larson, S. Mattu y L. Kirchner, “Machine bias,” *ProPublica*, 23 de mayo de 2016.
+
+[17] Association for Computing Machinery, *ACM Code of Ethics and Professional Conduct*. Nueva York, NY, EE. UU.: ACM, 2018.
+
+[18] IEEE, *IEEE Code of Ethics*. Piscataway, NJ, EE. UU.: IEEE.
+
+[19] R Core Team, *R: A Language and Environment for Statistical Computing*. Viena, Austria: R Foundation for Statistical Computing. [En línea]. Disponible: https://www.R-project.org
+
+[20] J. Fox, “The R Commander: A basic-statistics graphical user interface to R,” *Journal of Statistical Software*, vol. 14, no. 9, pp. 1–42, 2005.
+
+[21] Y. Xie, J. J. Allaire y G. Grolemund, *R Markdown: The Definitive Guide*. Boca Ratón, FL, EE. UU.: Chapman & Hall/CRC, 2018.
+
+[22] W. Chang *et al.*, *shiny: Web Application Framework for R*, paquete de R. [En línea]. Disponible: https://CRAN.R-project.org/package=shiny
+
+[23] D. Meyer *et al.*, *e1071: Misc Functions of the Department of Statistics, Probability Theory Group, TU Wien*, paquete de R. [En línea]. Disponible: https://CRAN.R-project.org/package=e1071
+
+[24] *Santa Biblia, Nueva Versión Internacional*. Bíblica, 1999.
+
+[25] *Santa Biblia, Reina-Valera 1909*. Dominio público.
+
+[26] E. G. de White, *La educación*. Publicada originalmente como *Education*. Oakland, CA, EE. UU.: Pacific Press, 1903.
+
+[27] D. Castillo Aráuz, *Bajo el Sol y entre los Datos: quince devocionales para el curso de Estadística Descriptiva*. Universidad Adventista de Centro América, 2026.

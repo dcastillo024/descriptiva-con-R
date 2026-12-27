@@ -1,0 +1,53 @@
+---
+title: "Estadística descriptiva y probabilidad con R"
+subtitle: "Bajo el sol y entre los datos"
+---
+
+```{r config-sitio, include=FALSE}
+source("_setup.R")
+```
+
+::: {.lead}
+Sitio de código del libro de texto del curso **IS-231 Estadística Descriptiva** (edición 2027). Aquí está el código R de los quince capítulos, con sus salidas y gráficos, los enunciados de los desafíos de integración y los recursos de consulta del libro.
+:::
+
+> «Él determina el número de las estrellas y a todas ellas les pone nombre» (Salmo 147:4, NVI). Contar sin olvidar el nombre detrás de cada número: ese es el propósito de este curso.
+
+## Cómo usar este sitio
+
+1. **Lea el capítulo en el libro.** La explicación, los ejemplos resueltos, los ejercicios, las preguntas de control y la integración de fe están en el libro de Word que se entrega en el curso.
+2. **Abra la página del capítulo.** Allí está todo el código del capítulo, en el mismo orden del texto, con sus salidas reales.
+3. **Ejecute el código en su computadora.** Descargue el repositorio, copie el registro de notas en `data/` y abra el script del capítulo (`scripts/capNN.R`). Si es la primera vez, siga la guía [Instalar R y usar el repositorio](instalar.html).
+4. **Resuelva el desafío.** Al final de cada página está el enunciado del desafío de integración en R, con su rúbrica.
+
+## Capítulos
+
+| Parte | Capítulo | Script |
+| --- | --- | --- |
+| I. Los datos y el entorno de trabajo | [1. La estadística y la naturaleza de los datos](cap01.html) | [cap01.R](scripts/cap01.R) |
+| | [2. R, RStudio y R Commander: trabajar de forma reproducible](cap02.html) | [cap02.R](scripts/cap02.R) |
+| II. Descripción de una variable | [3. Distribuciones de frecuencias](cap03.html) | [cap03.R](scripts/cap03.R) |
+| | [4. Representación gráfica de los datos](cap04.html) | [cap04.R](scripts/cap04.R) |
+| | [5. Medidas de tendencia central y de posición](cap05.html) | [cap05.R](scripts/cap05.R) |
+| | [6. Medidas de dispersión](cap06.html) | [cap06.R](scripts/cap06.R) |
+| | [7. Forma de la distribución, diagramas de caja y valores atípicos](cap07.html) | [cap07.R](scripts/cap07.R) |
+| III. Relaciones entre variables | [8. Tablas de contingencia y correlación](cap08.html) | [cap08.R](scripts/cap08.R) |
+| | [9. Regresión lineal simple](cap09.html) | [cap09.R](scripts/cap09.R) |
+| IV. Probabilidad | [10. Fundamentos de probabilidad](cap10.html) | [cap10.R](scripts/cap10.R) |
+| | [11. Probabilidad condicional y teorema de Bayes](cap11.html) | [cap11.R](scripts/cap11.R) |
+| V. Variables aleatorias y distribuciones | [12. Variables aleatorias y esperanza matemática](cap12.html) | [cap12.R](scripts/cap12.R) |
+| | [13. Distribuciones discretas](cap13.html) | [cap13.R](scripts/cap13.R) |
+| | [14. Distribuciones continuas y la distribución normal](cap14.html) | [cap14.R](scripts/cap14.R) |
+| VI. Integración | [15. Del dato a la decisión](cap15.html) | [cap15.R](scripts/cap15.R) |
+
+## Recursos
+
+- [Datos y privacidad](datos.html): el registro de notas anonimizado, sus variables, su depuración y las reglas de privacidad.
+- [Funciones auxiliares](funciones.html): las funciones del libro, reunidas en [`R/funciones.R`](R/funciones.R).
+- [Tablas estadísticas](tablas.html), [Formulario](formulario.html) y [Glosario español-inglés](glosario.html).
+- [Guía del proyecto ABP](guia-proyecto.html) y [Casos éticos](casos-eticos.html), con los códigos de la ACM y del IEEE.
+- [Referencias](referencias.html) del libro.
+
+## Datos y privacidad
+
+Los ejemplos con datos reales usan un registro de notas sin identificadores personales. Ese archivo **no se publica** en este sitio: los estudiantes del curso lo obtienen en Moodle. Ninguna tabla ni figura del sitio muestra grupos con menos de cinco casos. Más detalles en [Datos y privacidad](datos.html).
