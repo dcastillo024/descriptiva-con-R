@@ -1,0 +1,34 @@
+# Descomprime en la raíz del repositorio los archivos .zip que se suban a la raíz (o a la carpeta _subir/)
+# (por ejemplo, el sitio construido en docs/ cuando se actualiza desde el navegador),
+# borra los .zip y confirma el resultado. GitHub Pages publica después la carpeta docs/.
+name: Descomprimir archivos subidos
+
+on:
+  push:
+    branches: [main]
+    paths: ["*.zip", "_subir/*.zip"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  descomprimir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir y borrar los .zip
+        run: |
+          shopt -s nullglob
+          for z in *.zip _subir/*.zip; do
+            echo "Descomprimiendo $z"
+            unzip -o "$z" -d .
+            git rm -q "$z"
+          done
+      - name: Confirmar los cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Descomprime los archivos .zip subidos"
+          git push
